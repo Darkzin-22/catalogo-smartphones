@@ -35,6 +35,39 @@
   const tela = document.getElementById('carregando');
   if (tela) { tela.classList.add('sai'); setTimeout(() => tela.remove(), 450); }
 
+  /* ---------- janelas por cima da página (detalhe do celular, busca e menu) ----------
+     Enquanto uma delas está aberta, a página de trás não rola junto (classe trava-rolagem).
+     O botão Voltar do celular fecha a janela aberta, em vez de sair do site. */
+  try {
+    const raiz = document.documentElement;
+    const janelas = ['pd', 'qs'].map(id => document.getElementById(id)).filter(Boolean);
+    const menu = document.getElementById('mmenu');
+    let marcado = false;   /* true: há uma entrada nossa no histórico, para o Voltar fechar a janela */
+    const confere = () => {
+      const aberta = janelas.some(j => j.open);
+      raiz.classList.toggle('trava-rolagem', aberta || !!(menu && menu.classList.contains('open')));
+      if (aberta && !marcado) {
+        try {
+          /* 'manual': ao fechar, o navegador não mexe na rolagem (a página fica onde estava) */
+          history.scrollRestoration = 'manual';
+          history.pushState({ janela: 1 }, '');
+          marcado = true;
+        } catch (e) { /* sem histórico: a janela fecha pelo X, por fora ou pelo Esc */ }
+      } else if (!aberta && marcado) {
+        /* fechou pelo X, por fora ou pelo Esc: tira a entrada que pusemos no histórico */
+        marcado = false;
+        try { history.back(); } catch (e) { /* segue */ }
+      }
+    };
+    const observa = new MutationObserver(confere);
+    janelas.forEach(j => observa.observe(j, { attributes: true, attributeFilter: ['open'] }));
+    if (menu) observa.observe(menu, { attributes: true, attributeFilter: ['class'] });
+    addEventListener('popstate', () => {
+      if (marcado) { marcado = false; janelas.forEach(j => { if (j.open) j.close(); }); }
+      if (!(history.state && history.state.janela)) { try { history.scrollRestoration = 'auto'; } catch (e) { /* segue */ } }
+    });
+  } catch (e) { /* sem isso o site funciona igual, só sem a trava */ }
+
   /* ---------- textos das condições de pagamento ---------- */
   if (regras && window.Regras) {
     const valores = {
