@@ -125,6 +125,8 @@
   });
 
   $('sair').addEventListener('click', async () => {
+    /* formulário com mudanças não salvas: pergunta antes de sair (como na troca de aba) */
+    if (Painel.podeSairDoFormulario && !Painel.podeSairDoFormulario()) return;
     try { await Painel.api.sair(); } catch (e) { /* segue saindo */ }
     history.replaceState(null, '', location.pathname + location.search);
     abaAtual = null;
