@@ -67,7 +67,12 @@
 
   async function preparaFoto(arquivo, { tirarFundo = false, ladoMax = 1400, qualidade = 0.85, aoProgresso } = {}) {
     let fonte = arquivo;
-    if (tirarFundo) fonte = await tiraFundo(arquivo, aoProgresso);
+    if (tirarFundo) {
+      /* sem internet (ou o recortador não baixou): aviso em português, em vez da mensagem técnica do navegador */
+      try { fonte = await tiraFundo(arquivo, aoProgresso); } catch (e) {
+        throw new Error('Não foi possível tirar o fundo agora (confira a internet). Tente de novo ou envie a foto sem marcar "Tirar o fundo".');
+      }
+    }
     if (aoProgresso) aoProgresso('Ajustando a foto…');
     const bmp = await createImageBitmap(fonte);
     let caixa = { x: 0, y: 0, w: bmp.width, h: bmp.height };
