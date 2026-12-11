@@ -18,7 +18,7 @@
   /* prévia aberta pelo painel: ?fundo=id&cor=x&int=0.8 (não salva nada) */
   if (window.Fundos) {
     const pf = busca.get('fundo');
-    if (pf === 'original' || (pf && Fundos.porId[pf])) fundo.id = pf;
+    if (pf && Fundos.existe(pf)) fundo.id = pf;
     const pc = busca.get('cor');
     if (pc && Fundos.corPorId[pc]) fundo.cor = pc;
     const pi = Number(busca.get('int'));
@@ -51,7 +51,19 @@
   }
 
   /* ---------- fundo animado ---------- */
-  if (window.Fundos && fundo.id !== 'original' && Fundos.porId[fundo.id]) {
+  if (window.Fundos && Fundos.ehVideo(fundo.id)) {
+    /* fundo em vídeo: fica fixo atrás de tudo; a capa aparece na hora e o vídeo entra quando já pode tocar */
+    try {
+      const caixa = document.createElement('div');
+      caixa.id = 'fundo-video';
+      caixa.setAttribute('aria-hidden', 'true');
+      document.body.prepend(caixa);
+      document.documentElement.classList.add('com-fundo');
+      window.__fundo = Fundos.criaVideo(caixa, { id: fundo.id, cor: fundo.cor, intensidade: fundo.intensidade, velocidade: fundo.velocidade, telaCheia: true, veu: 0.18 });
+    } catch (e) {
+      document.documentElement.classList.remove('com-fundo');
+    }
+  } else if (window.Fundos && fundo.id !== 'original' && Fundos.porId[fundo.id]) {
     try {
       const cv = document.createElement('canvas');
       cv.id = 'fundo-anim';

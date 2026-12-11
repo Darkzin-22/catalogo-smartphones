@@ -390,7 +390,7 @@
     const b = raiz.document.createElement('canvas');
     const s = {
       cv: canvas, c: canvas.getContext('2d', { alpha: false }), b, bc: b.getContext('2d', { willReadFrequently: true }), img: null,
-      cheia: !!opcoes.telaCheia, orcamento: opcoes.orcamento || (opcoes.telaCheia ? (fraco() ? 560000 : 1200000) : 70000), pxFluido: opcoes.telaCheia ? 18000 : 12000,
+      cheia: !!opcoes.telaCheia, orcamento: opcoes.orcamento || (opcoes.telaCheia ? (fraco() ? 820000 : 1700000) : 90000), pxFluido: opcoes.telaCheia ? 24000 : 12000,
       fps: opcoes.fps || 30, nivel: fraco() ? 1 : 0, nivelInicial: 0, ultimoAjuste: 0, custo: 0,
       tempo: 6 + Math.random() * 4, ultimo: 0, visivel: true, parado: reduzido() || !!opcoes.parado,
       m: null, cor: CORES[0], corFluido: CORES[0].fluido, intensidade: 1, velocidade: 1, veu: clamp(Number(opcoes.veu) || 0, 0, 0.8)
@@ -433,7 +433,132 @@
     };
   }
 
-  const Fundos = { lista: LISTA, cores: CORES, valido, corValida, porId, corPorId, cria };
+  /* ---------- fundos em vídeo (alta qualidade, feitos em pé para o celular: 1080 × 1350) ----------
+     Leves de propósito: o celular decodifica vídeo no próprio chip, sem gastar o processador;
+     aparece primeiro uma capa (imagem) e o vídeo entra por cima quando já pode tocar;
+     quem pede menos movimento ou está economizando dados vê só a capa. */
+  const VIDEOS = [
+    ['01-nebulosa-escarlate', 'Nebulosa Escarlate', 'Nuvens vermelhas de uma nebulosa entre estrelas.'],
+    ['02-vidro-e-titanio', 'Vidro e Titânio', 'Placas de vidro escuro com bordas vermelhas.'],
+    ['03-galaxia-espiral', 'Galáxia Espiral', 'Uma galáxia girando devagar no espaço.'],
+    ['04-turbo-gamer', 'Turbo Gamer', 'Faixas de velocidade em estilo gamer.'],
+    ['05-oled-rubro', 'OLED Rubro', 'Ondas de luz vermelha, como numa tela OLED.'],
+    ['06-macro-de-carbono', 'Macro de Carbono', 'Fibra de carbono com um feixe de luz passando.'],
+    ['07-lente-na-chuva', 'Lente na Chuva', 'Gotas e luzes desfocadas, como numa lente molhada.'],
+    ['08-carga-veloz', 'Carga Veloz', 'Contorno de celular carregando em vermelho.'],
+    ['09-horizonte-lunar', 'Horizonte Lunar', 'Superfície da Lua com brilho vermelho no horizonte.'],
+    ['10-planeta-com-aneis', 'Planeta com Anéis', 'Planeta com anéis girando entre estrelas.'],
+    ['11-rede-movel', 'Rede Móvel', 'Malha de conexões vermelhas em movimento.'],
+    ['12-dobra-escarlate', 'Dobra Escarlate', 'Dobras geométricas em vermelho vivo.'],
+    ['13-matriz-de-pixels', 'Matriz de Pixels', 'Pixels vermelhos acendendo em ondas.'],
+    ['14-chuva-de-meteoros', 'Chuva de Meteoros', 'Meteoros cruzando o céu estrelado.'],
+    ['15-chip-em-orbita', 'Chip em Órbita', 'Processador com trilhas de energia.'],
+    ['16-campo-magnetico', 'Campo Magnético', 'Anéis de energia girando em volta.'],
+    ['17-liga-escovada', 'Liga Escovada', 'Metal escovado com reflexo vermelho.'],
+    ['18-pilares-de-poeira', 'Pilares de Poeira', 'Pilares de poeira cósmica iluminados.'],
+    ['19-laser-de-estudio', 'Laser de Estúdio', 'Feixes de laser como num estúdio.'],
+    ['20-buraco-negro', 'Buraco Negro', 'Buraco negro com disco de luz.']
+  ].map(([arq, nome, desc]) => ({ id: 'video-' + arq, arq, nome, desc, video: true }));
+  const videoPorId = Object.fromEntries(VIDEOS.map(v => [v.id, v]));
+  const existe = id => id === 'original' || !!porId[id] || !!videoPorId[id];
+  const ehVideo = id => !!videoPorId[id];
+
+  /* economizando dados (modo economia do celular ou internet muito lenta): só a capa */
+  function economia() {
+    const c = raiz.navigator && raiz.navigator.connection;
+    return !!(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')));
+  }
+
+  /* a cor do brilho nos vídeos (que são vermelhos): gira o tom; vermelho fica como veio */
+  function filtroCor(cor) {
+    if (!cor || cor.id === 'vermelho') return '';
+    if (cor.id === 'branco') return 'grayscale(1) brightness(1.08)';
+    const giro = Math.round(((cor.h - 350) % 360 + 360) % 360);
+    return `hue-rotate(${giro}deg) saturate(${(cor.s / 90).toFixed(2)})`;
+  }
+
+  /* caixa: elemento onde o vídeo entra (no site, fixo atrás de tudo). opcoes: { id, cor, intensidade, velocidade, base, mini, telaCheia, veu } */
+  function criaVideo(caixa, opcoes = {}) {
+    const doc = raiz.document;
+    const mini = !!opcoes.mini, cheia = !!opcoes.telaCheia;
+    const pasta = (opcoes.base || '') + (mini ? 'fundos/mini/' : 'fundos/');
+    const so_capa = reduzido() || (!mini && economia());
+    const s = { v: null, visivel: !mini, tocando: false, cor: CORES[0], intensidade: 1, velocidade: 1 };
+    Object.assign(caixa.style, cheia
+      ? { position: 'fixed', left: '0', top: '0', width: '100%', height: '100lvh', zIndex: '-1', pointerEvents: 'none', overflow: 'hidden', background: '#050507' }
+      : { position: 'absolute', inset: '0', overflow: 'hidden', background: '#050507' });
+    const capa = doc.createElement('div');
+    const video = doc.createElement('video');
+    const camada = { position: 'absolute', inset: '0', width: '100%', height: '100%' };
+    Object.assign(capa.style, camada, { backgroundSize: 'cover', backgroundPosition: 'center' });
+    Object.assign(video.style, camada, { objectFit: 'cover', display: 'block', opacity: '0', transition: 'opacity .6s' });
+    video.muted = true; video.defaultMuted = true; video.loop = true; video.playsInline = true;
+    ['muted', 'playsinline', 'webkit-playsinline', 'disablepictureinpicture', 'disableremoteplayback'].forEach(a => video.setAttribute(a, ''));
+    video.setAttribute('aria-hidden', 'true');
+    video.setAttribute('tabindex', '-1');
+    video.preload = mini ? 'none' : 'auto';
+    caixa.replaceChildren(capa, video);
+    if (cheia || opcoes.veu) {
+      const veu = doc.createElement('div');
+      const k = clamp(Number(opcoes.veu ?? 0.18), 0, 0.8);
+      Object.assign(veu.style, camada, { background: `linear-gradient(180deg,rgba(5,5,7,${k + 0.12}) 0%,rgba(5,5,7,${k}) 35%,rgba(5,5,7,${k + 0.1}) 100%)` });
+      caixa.append(veu);
+    }
+    function tenta() {
+      if (!s.v || so_capa || !s.visivel || doc.hidden) return;
+      const p = video.play();
+      if (p && p.catch) p.catch(() => { /* o aparelho não deixou tocar sozinho: fica a capa */ });
+    }
+    function aplica(op) {
+      if ('cor' in op) s.cor = corPorId[op.cor] || CORES[0];
+      if ('intensidade' in op) s.intensidade = clamp(Number(op.intensidade) || 1, 0.3, 1.6);
+      if ('velocidade' in op) s.velocidade = clamp(Number(op.velocidade) || 1, 0.2, 2);
+      /* cor: gira o tom do vídeo; intensidade: acima de 100% clareia, abaixo deixa o vídeo mais apagado sobre o preto */
+      const brilho = s.intensidade > 1 ? ` brightness(${(1 + (s.intensidade - 1) * 0.5).toFixed(2)})` : '';
+      capa.style.filter = video.style.filter = (filtroCor(s.cor) + brilho).trim();
+      s.alvo = String(clamp(0.38 + s.intensidade * 0.62, 0.45, 1));
+      capa.style.opacity = s.alvo;
+      if (s.tocando) video.style.opacity = s.alvo;
+      const muda = 'id' in op && videoPorId[op.id] && (!s.v || s.v.id !== op.id);
+      if (muda) {
+        s.v = videoPorId[op.id];
+        s.tocando = false;
+        video.style.opacity = '0';
+        capa.style.backgroundImage = `url("${pasta}${s.v.arq}.webp")`;
+        if (!so_capa) { video.src = pasta + s.v.arq + '.mp4'; video.load(); }
+      }
+      try { video.defaultPlaybackRate = video.playbackRate = clamp(s.velocidade, 0.25, 2); } catch (e) { /* sem ajuste de velocidade */ }
+      if (muda) tenta();
+    }
+    /* o vídeo só aparece (por cima da capa) quando já está tocando: nada de tela preta piscando */
+    video.addEventListener('playing', () => { s.tocando = true; video.style.opacity = s.alvo || '1'; });
+    /* alguns navegadores voltam a velocidade ao normal quando o vídeo recomeça */
+    video.addEventListener('loadedmetadata', () => { try { video.playbackRate = clamp(s.velocidade, 0.25, 2); } catch (e) { /* idem */ } });
+    const aoVoltar = () => { if (doc.hidden) video.pause(); else tenta(); };
+    doc.addEventListener('visibilitychange', aoVoltar);
+    /* aparelhos que só deixam tocar depois de um toque (economia de bateria do iPhone): tenta no primeiro toque */
+    const aoTocar = () => { if (video.paused) tenta(); };
+    if (cheia) { doc.addEventListener('touchstart', aoTocar, { passive: true, once: true }); doc.addEventListener('click', aoTocar, { once: true }); }
+    aplica({ id: opcoes.id, cor: opcoes.cor || 'vermelho', intensidade: opcoes.intensidade ?? 1, velocidade: opcoes.velocidade ?? 1 });
+
+    return {
+      estado: s,
+      video,
+      muda(op) { aplica(op || {}); },
+      visivel(v) {
+        s.visivel = !!v;
+        if (v) { if (video.preload !== 'auto') video.preload = 'auto'; tenta(); }
+        else video.pause();
+      },
+      para() {
+        video.pause(); video.removeAttribute('src'); try { video.load(); } catch (e) { /* já parado */ }
+        doc.removeEventListener('visibilitychange', aoVoltar);
+        doc.removeEventListener('touchstart', aoTocar); doc.removeEventListener('click', aoTocar);
+      }
+    };
+  }
+
+  const Fundos = { lista: LISTA, cores: CORES, valido: id => (existe(id) ? id : 'original'), corValida, porId, corPorId, cria, videos: VIDEOS, videoPorId, existe, ehVideo, criaVideo, filtroCor };
   if (typeof module !== 'undefined' && module.exports) module.exports = Fundos;
   if (raiz && raiz.document) raiz.Fundos = Fundos;
 })(typeof window !== 'undefined' ? window : globalThis);
