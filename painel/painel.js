@@ -75,9 +75,13 @@
     window.scrollTo(0, 0);
   }
 
-  function abre() {
+  async function abre() {
     $('entrada').hidden = true;
     $('app').hidden = false;
+    /* primeira entrada: traz os produtos do site sozinho (se falhar, o botão da aba Produtos continua lá) */
+    if (Painel.preparaBanco) {
+      try { await Painel.preparaBanco(); } catch (e) { aviso('Não foi possível trazer os produtos agora. Use o botão na aba Produtos.', 'erro'); }
+    }
     rota();
   }
 

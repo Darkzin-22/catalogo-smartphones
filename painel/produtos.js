@@ -298,6 +298,33 @@
   }
 
   /* ---------- primeira vez: trazer os produtos do site ---------- */
+  async function importaDoSite(aoStatus = () => {}) {
+    aoStatus('Lendo os produtos do site…');
+    const r = await fetch('../catalogo.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error('Não foi possível ler os produtos do site.');
+    const dados = await r.json();
+    const lista = (dados.produtos || []).filter(p => p && p.id && CATEGORIAS.includes(p.categoria));
+    if (!lista.length) throw new Error('O site não tem produtos para trazer.');
+    aoStatus(`Enviando ${lista.length} produtos…`);
+    await Painel.api.importaProdutos(lista);
+    const atual = await Painel.api.leConfig();
+    const cfgSite = dados.config || {};
+    if (Array.isArray(cfgSite.vitrine) && cfgSite.vitrine.length && !((atual && atual.vitrine) || []).length) {
+      await Painel.api.salvaConfig({ vitrine: cfgSite.vitrine.slice(0, MAX_VITRINE) });
+    }
+    return lista.length;
+  }
+
+  /* logo depois de entrar: se o banco ainda está vazio, traz os produtos do site sozinho */
+  Painel.preparaBanco = async () => {
+    const atuais = await Painel.api.listaProdutos();
+    if (atuais.length) return 0;
+    Painel.aviso('Primeira vez: trazendo os produtos do site para o painel…');
+    const n = await importaDoSite();
+    Painel.aviso(`${n} produtos trazidos do site!`, 'ok');
+    return n;
+  };
+
   function caixaImportar(corpo, aoTerminar) {
     corpo.innerHTML = `<div class="cartao vazio importar">
       <b>O banco ainda não tem produtos.</b>
@@ -309,18 +336,8 @@
       const status = corpo.querySelector('.enviar-status');
       botao.disabled = true;
       try {
-        status.textContent = 'Lendo os produtos do site…';
-        const r = await fetch('../catalogo.json', { cache: 'no-store' });
-        if (!r.ok) throw new Error('Não foi possível ler os produtos do site.');
-        const dados = await r.json();
-        const lista = (dados.produtos || []).filter(p => p && p.id && CATEGORIAS.includes(p.categoria));
-        status.textContent = `Enviando ${lista.length} produtos…`;
-        await Painel.api.importaProdutos(lista);
-        const cfgSite = dados.config || {};
-        const parcial = {};
-        if (Array.isArray(cfgSite.vitrine) && cfgSite.vitrine.length && !(config.vitrine || []).length) parcial.vitrine = cfgSite.vitrine.slice(0, MAX_VITRINE);
-        if (Object.keys(parcial).length) await Painel.api.salvaConfig(parcial);
-        Painel.aviso(`${lista.length} produtos trazidos!`, 'ok');
+        const n = await importaDoSite(t => { status.textContent = t; });
+        Painel.aviso(`${n} produtos trazidos!`, 'ok');
         aoTerminar();
       } catch (err) {
         botao.disabled = false;
@@ -456,7 +473,9 @@
       }));
     };
     if (sujo && corpo.querySelector('form')) return;
-    carrega().then(abre).catch(e => { corpo.innerHTML = `<p class="erro">${esc(e.message)}</p>`; });
+    /* banco ainda vazio: primeiro traz os produtos do site (senão o site mostraria só o item novo) */
+    const decide = () => (produtos.length ? abre() : caixaImportar(corpo, () => carrega().then(abre)));
+    carrega().then(decide).catch(e => { corpo.innerHTML = `<p class="erro">${esc(e.message)}</p>`; });
   }
 
   Painel.abas.produtos = {
