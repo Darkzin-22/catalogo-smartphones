@@ -881,8 +881,8 @@ $('hs-tabs').innerHTML = HERO.map((p,k) => `<button class="hs-tab" aria-current=
   tabs.forEach((b,k) => b.onclick = () => go(k));
   hero.addEventListener('pointerenter', () => { hold = true; hero.classList.add('hold'); left -= performance.now() - t0; });
   hero.addEventListener('pointerleave', () => { hold = false; hero.classList.remove('hold'); t0 = performance.now(); });
-  let sx = null; hero.addEventListener('touchstart', e => sx = e.touches[0].clientX, {passive:true});
-  hero.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1)); sx = null; }, {passive:true});
+  let sx = null, sy = 0; hero.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive:true});
+  hero.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1)); sx = null; }, {passive:true});
   hero.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
   if (!reduce) (function tick(){ if (!hold && !document.hidden && !$('pd').open && performance.now() - t0 >= left) go(cur + 1); setTimeout(tick, 250); })();
 })();
