@@ -1,0 +1,129 @@
+/* Liga o catálogo ao banco e acrescenta o que o painel do dono controla.
+   1. Espera os produtos (Supabase → cópia catalogo.json → lista embutida na página) e desenha a página.
+   2. Atualiza os textos das condições de pagamento com os números do painel (21x, 18x, 10x sem juros…).
+   3. Põe o fundo animado escolhido no painel (ou ?fundo=id para ver sem salvar).
+   4. Atalho do dono: 5 toques seguidos no logo do rodapé abrem o painel (que continua pedindo e-mail e senha).
+   5. Estatísticas anônimas: visitas, aparelhos abertos, pedidos de orçamento e marcas escolhidas. */
+(async function () {
+  const busca = new URLSearchParams(location.search);
+  const embutido = document.getElementById('catalog');
+  let r = null;
+  try { r = await window.__catalogoPronto; } catch (e) { r = null; }
+  if (!r && window.Dados) { try { r = Dados.doEmbutido(JSON.parse(embutido.textContent)); } catch (e) { r = null; } }
+  if (r && r.origem !== 'embutido') embutido.textContent = JSON.stringify(r.pagina);
+
+  const regras = r ? r.regras : (window.Regras ? Regras.normalizaConfig(null) : null);
+  const fundo = { ...(r ? r.fundo : { id: 'original', cor: 'vermelho', intensidade: 1, velocidade: 1 }) };
+
+  /* prévia aberta pelo painel: ?fundo=id&cor=x&int=0.8 (não salva nada) */
+  if (window.Fundos) {
+    const pf = busca.get('fundo');
+    if (pf === 'original' || (pf && Fundos.porId[pf])) fundo.id = pf;
+    const pc = busca.get('cor');
+    if (pc && Fundos.corPorId[pc]) fundo.cor = pc;
+    const pi = Number(busca.get('int'));
+    if (pi >= 0.3 && pi <= 1.6) fundo.intensidade = pi;
+    const pv = Number(busca.get('vel'));
+    if (pv >= 0.2 && pv <= 2) fundo.velocidade = pv;
+  }
+  window.__CEL = { regras, fundo, origem: r ? r.origem : 'embutido' };
+
+  if (!window.__iniciou) {
+    window.__iniciou = true;
+    window.__iniciaCatalogo();
+  }
+  const tela = document.getElementById('carregando');
+  if (tela) { tela.classList.add('sai'); setTimeout(() => tela.remove(), 450); }
+
+  /* ---------- textos das condições de pagamento ---------- */
+  if (regras && window.Regras) {
+    const valores = {
+      cartao: regras.parcelas_cartao,
+      prazo: regras.parcelas_prazo,
+      semjuros: regras.sem_juros_parcelas,
+      minimo: Regras.brl(regras.sem_juros_minimo),
+      taxa: Regras.taxaTexto(regras.taxa_cartao)
+    };
+    document.querySelectorAll('[data-regra]').forEach(el => { if (el.dataset.regra in valores) el.textContent = String(valores[el.dataset.regra]); });
+    const comSemJuros = regras.sem_juros_parcelas > 1;
+    document.querySelectorAll('[data-regra-bloco="semjuros"]').forEach(el => { el.hidden = !comSemJuros; });
+    document.documentElement.classList.toggle('sem-sj', !comSemJuros);
+  }
+
+  /* ---------- fundo animado ---------- */
+  if (window.Fundos && fundo.id !== 'original' && Fundos.porId[fundo.id]) {
+    try {
+      const cv = document.createElement('canvas');
+      cv.id = 'fundo-anim';
+      cv.setAttribute('aria-hidden', 'true');
+      document.body.prepend(cv);
+      document.documentElement.classList.add('com-fundo');
+      window.__fundo = Fundos.cria(cv, { id: fundo.id, cor: fundo.cor, intensidade: fundo.intensidade, velocidade: fundo.velocidade, telaCheia: true, veu: 0.18 });
+    } catch (e) {
+      document.documentElement.classList.remove('com-fundo');
+    }
+  }
+
+  /* ---------- atalho do dono: 5 toques seguidos no logo do rodapé ---------- */
+  const logo = document.querySelector('.foot .logo');
+  if (logo) {
+    logo.classList.add('logo-dono');
+    logo.setAttribute('draggable', 'false');
+    let toques = 0, ultimo = 0;
+    logo.addEventListener('click', () => {
+      const agora = Date.now();
+      toques = agora - ultimo < 800 ? toques + 1 : 1;
+      ultimo = agora;
+      if (toques >= 5) { toques = 0; location.href = 'painel/'; }
+    });
+  }
+
+  /* ---------- estatísticas anônimas ---------- */
+  const E = window.Estat;
+  if (!E) return;
+  const ev = (...a) => { try { E.evento(...a); } catch (e) { /* estatística nunca atrapalha o site */ } };
+  try { E.iniciar({ fundo: fundo.id }); } catch (e) { return; }
+
+  window.__aoAbrirProduto = i => { if (i && i.id) ev('produto', i.id, { nome: String(i.name || '').slice(0, 80) }, { umaVez: true }); };
+
+  document.addEventListener('click', e => {
+    const alvo = e.target instanceof Element ? e.target : null;
+    if (!alvo) return;
+    const wa = alvo.closest('a[href^="https://wa.me/"]');
+    if (wa) {
+      const pid = wa.dataset.pid;
+      ev('whatsapp', pid || wa.id || 'geral', pid ? { produto: pid } : null);
+      try { E.enviar(); } catch (err) { /* segue */ }
+      return;
+    }
+    const chip = alvo.closest('.chip-b[data-b], [data-brand]');
+    if (chip) { const m = chip.dataset.b || chip.dataset.brand; if (m) ev('marca', m.slice(0, 60)); return; }
+    const link = alvo.closest('a[href^="#"]');
+    const MARCAS = { '#apple': 'Apple', '#samsung': 'Samsung', '#xiaomi': 'Xiaomi', '#motorola': 'Motorola' };
+    if (link && MARCAS[link.getAttribute('href')]) ev('marca', MARCAS[link.getAttribute('href')]);
+  }, true);
+
+  /* até onde o cliente foi: cada parte da página conta uma vez por visita */
+  const partes = [['top', '#top'], ['novidades', '#novidades'], ['marcas', '#brands'], ['faixas', '#faixas'], ['catalogo', '#catalogo'], ['pagamento', '#pagamento'], ['rodape', 'footer.foot']];
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(itens => itens.forEach(i => {
+      if (!i.isIntersecting) return;
+      ev('secao', i.target.dataset.parte, null, { umaVez: true });
+      io.unobserve(i.target);
+    }), { threshold: 0.2 });
+    for (const [nome, sel] of partes) {
+      const el = document.querySelector(sel);
+      if (el) { el.dataset.parte = nome; io.observe(el); }
+    }
+  }
+
+  const inicio = Date.now();
+  let tempoEnviado = false;
+  const aoSair = () => {
+    if (!tempoEnviado) { tempoEnviado = true; ev('tempo', null, { segundos: Math.round((Date.now() - inicio) / 1000) }); }
+    try { E.enviar(); } catch (e) { /* segue */ }
+  };
+  addEventListener('pagehide', aoSair);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') aoSair(); });
+  setTimeout(() => { try { E.enviar(); } catch (e) { /* segue */ } }, 1500);
+})();

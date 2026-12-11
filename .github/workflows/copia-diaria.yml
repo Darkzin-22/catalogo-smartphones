@@ -1,0 +1,35 @@
+# Todo dia às 6h43 (horário de Brasília) copia os celulares do Supabase para o catalogo.json do site.
+# Se o Supabase falhar, o site usa essa cópia (com as fotos novas guardadas em img/).
+name: Cópia diária do catálogo
+
+on:
+  schedule:
+    - cron: '43 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: copia-diaria
+  cancel-in-progress: false
+
+jobs:
+  copia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Baixar o catálogo do Supabase
+        run: node ferramentas/copia-catalogo.js
+      - name: Salvar no GitHub se mudou
+        run: |
+          git add catalogo.json img
+          if git diff --cached --quiet; then echo "Nada mudou."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Cópia diária do catálogo"
+          git push

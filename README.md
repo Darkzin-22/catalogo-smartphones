@@ -3,8 +3,36 @@
 Site do catálogo de celulares do Lojão do Queima (Lojas Grupo DC).
 Endereço: https://smartphones.grupolojaodoqueima.com.br/
 
-- `index.html`: a página do catálogo (produtos, preços e parcelas ficam dentro dela).
-- `img/`: fotos dos produtos.
-- `compartilhar-smartphones.jpg`: imagem da prévia ao compartilhar o link.
+## Como funciona
 
-A versão oficial é editada pelo painel Ajustes no claude.ai e copiada para cá.
+- `index.html`: a página do catálogo. Ela busca os produtos no Supabase (o mesmo projeto do catálogo das scooters).
+  Se o Supabase falhar, usa a cópia `catalogo.json`; se até ela falhar, usa a lista que já vem dentro da página.
+- `painel/`: a área do dono. Abre com **5 toques rápidos no logo da loja no rodapé** (ou em `/painel/`)
+  e pede o mesmo e-mail e senha do painel das scooters. Nele dá para:
+  - incluir, editar, esconder, reordenar e apagar produtos, trocar fotos, preços e descrições;
+  - ver as parcelas calculadas sozinhas: cartão em até 21x sobre o valor à vista com a taxa da maquininha (17,90%),
+    crediário em até 18x sobre o valor a prazo e 10x sem juros nos celulares acima de R$ 1.200,00
+    (esses números mudam na aba "Parcelas e vitrine");
+  - ver as visualizações: clientes, visitas, aparelhos mais vistos e mais pedidos no WhatsApp, marcas, origem das visitas;
+  - escolher o fundo animado do site (20 modelos + o original), a cor do brilho, a intensidade e a velocidade.
+- `js/`: regras de preço (`regras.js`), leitura dos dados (`dados.js`), fundos animados (`fundos.js`),
+  estatísticas anônimas (`estatisticas.js`) e a ligação com a página (`site.js`).
+- `img/`: fotos dos produtos. As fotos novas enviadas pelo painel ficam no Supabase (pasta `fotos/celulares/`)
+  e a cópia diária guarda uma cópia aqui.
+- `.github/workflows/copia-diaria.yml`: todo dia copia o catálogo do Supabase para `catalogo.json`.
+
+## Primeira vez
+
+1. No Supabase (mesmo projeto das scooters), abra o **SQL Editor**, cole o conteúdo de `supabase/celulares.sql` e rode.
+   Ele só cria tabelas novas (`cel_...`); não mexe em nada das scooters.
+2. Abra o site, toque 5 vezes rápido no logo do rodapé, entre com o e-mail e a senha do painel das scooters
+   e, na aba **Produtos**, toque em **Trazer os produtos do site**.
+
+## Testes
+
+```bash
+npm test
+```
+
+Para testar o painel no computador sem mexer no banco: rode um servidor local na pasta do site
+(por exemplo `python3 -m http.server 8000`) e abra `http://localhost:8000/painel/?demo=1`.
