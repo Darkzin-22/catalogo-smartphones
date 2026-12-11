@@ -391,10 +391,12 @@
     function edita(id) {
       const p = produtos.find(x => x.id === id);
       if (!p) return lista();
+      /* ao voltar para a lista, ela fica no mesmo ponto em que estava (e não lá no começo) */
+      const yLista = window.scrollY;
       filtros.hidden = true;
       corpo.innerHTML = '';
       corpo.appendChild(formProduto(p, config, {
-        aoVoltar: () => { lista(); carrega().then(lista).catch(() => {}); },
+        aoVoltar: () => { lista(); window.scrollTo(0, yLista); carrega().then(lista).catch(() => {}); },
         aoSalvar: async (linha, extra) => {
           await Painel.api.salvaProduto(linha);
           Object.assign(p, linha);
@@ -407,6 +409,7 @@
           if ((config.vitrine || []).includes(base.id)) await salvaVitrine(base.id, false).catch(() => {});
           Painel.aviso('Produto apagado.', 'ok');
           lista();
+          window.scrollTo(0, yLista);
         }
       }));
       window.scrollTo(0, 0);
