@@ -142,6 +142,9 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--p-ac
   .item-foto{width:60px;height:60px}
   .item-texto b{font-size:16px}
 }
+/* ao pular de campo em campo (botão "próximo" do teclado), o campo não fica escondido atrás da barra de botões nem das abas */
+.form-produto :is(input,select,textarea){scroll-margin:76px 0 96px}
+.modo-demo .form-produto :is(input,select,textarea){scroll-margin-bottom:124px}
 .modo-demo .form-acoes{bottom:28px}
 .modo-demo .conteudo{padding-bottom:110px}
 
