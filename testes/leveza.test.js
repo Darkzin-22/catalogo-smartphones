@@ -54,4 +54,6 @@ test('partes longe da tela ficam em espera (content-visibility) sem mudar a altu
 test('painel: as miniaturas desenhadas da aba Fundo só são criadas perto da tela', () => {
   assert.match(fundo, /perto = temIO \? new IntersectionObserver\(/);
   assert.match(fundo, /if \(perto && li\.querySelector\('canvas'\)\) perto\.observe\(li\); else criaMini\(li\);/);
+  /* ao criar, observa de novo para a miniatura que já está na tela começar a animar na hora */
+  assert.match(fundo, /if \(olhando\) \{ olhando\.unobserve\(li\); olhando\.observe\(li\); \} else ctl\.visivel\(true\);/);
 });
