@@ -1104,9 +1104,10 @@ $('pd-pic').addEventListener('pointermove', e => { if (!$('pd-pic').classList.co
 const io = !reduce && 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {rootMargin:'0px 0px -8% 0px', threshold:.08}) : null;
 function revealIn(root){
   if (!io) return;
-  root.querySelectorAll('[data-r]:not(.pre)').forEach(el => {
-    const r = el.getBoundingClientRect();
-    if (r.top < innerHeight * .95 && r.bottom > 0) return;   // já visível: fica parado, sem esconder
+  const els = [...root.querySelectorAll('[data-r]:not(.pre)')], rs = els.map(el => el.getBoundingClientRect()), vh = innerHeight;
+  els.forEach((el, k) => {
+    const r = rs[k];
+    if (r.top < vh * .95 && r.bottom > 0) return;   // já visível: fica parado, sem esconder
     el.classList.add('pre'); if (el.dataset.r === 'clip') el.classList.add('pre-clip'); io.observe(el);
   });
 }
@@ -1124,14 +1125,16 @@ const PX = reduce ? [] : [...document.querySelectorAll('[data-px]')];
 const pxVis = new Set();
 if (PX.length && 'IntersectionObserver' in window) { const po = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? pxVis.add(e.target) : pxVis.delete(e.target)), {rootMargin:'20% 0px'}); PX.forEach(el => po.observe(el.parentElement)); }
 const hdr = $('hdr'), root = document.documentElement; let lastY = scrollY, ticking = false, menuOpen = false;
+let hdrOff = '';
 function frame(){
-  ticking = false; const y = scrollY;
-  hdr.classList.toggle('solid', y > 24);
-  const hide = y > lastY && y > 600 && !menuOpen; if (Math.abs(y - lastY) > 6) { hdr.classList.toggle('hide', hide); root.style.setProperty('--hdr-off', hide ? '0px' : '56px'); lastY = y; }
-  const vh = innerHeight;
+  ticking = false; const y = scrollY, vh = innerHeight;
+  /* primeiro lê todas as medidas, depois escreve (assim o navegador não recalcula a página no meio) */
   const tb = $('tb').getBoundingClientRect(), gr = $('grid').getBoundingClientRect();
-  $('jump').hidden = !(innerWidth <= 760 && tb.bottom < 0 && gr.bottom > vh * .6);
-  PX.forEach(el => { if (!pxVis.has(el.parentElement)) return; const r = el.parentElement.getBoundingClientRect(); const off = (r.top + r.height / 2 - vh / 2) * +el.dataset.px; el.style.translate = `0 ${off.toFixed(1)}px`; });
+  const pxs = PX.filter(el => pxVis.has(el.parentElement)), prs = pxs.map(el => el.parentElement.getBoundingClientRect());
+  hdr.classList.toggle('solid', y > 24);
+  const hide = y > lastY && y > 600 && !menuOpen; if (Math.abs(y - lastY) > 6) { hdr.classList.toggle('hide', hide); const v = hide ? '0px' : '56px'; if (v !== hdrOff) { hdrOff = v; $('tb').style.setProperty('--hdr-off', v); } lastY = y; }
+  const jump = innerWidth <= 760 && tb.bottom < 0 && gr.bottom > vh * .6; if ($('jump').hidden === jump) $('jump').hidden = !jump;
+  pxs.forEach((el, k) => { const r = prs[k]; const off = (r.top + r.height / 2 - vh / 2) * +el.dataset.px; el.style.translate = `0 ${off.toFixed(1)}px`; });
 }
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, {passive:true});
 addEventListener('resize', () => { moveInd(); frame(); });
