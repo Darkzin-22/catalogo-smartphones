@@ -757,6 +757,8 @@ html.trava-rolagem body{overflow-x:visible}
 }
 @keyframes mq-sh{from{transform:none}to{transform:translateX(74.2268%)}}
 @keyframes mq-sh-t{from{transform:none}to{transform:translateX(-288%)}}
+/* partes da página longe da tela: o navegador pula o cálculo delas até chegarem perto (a altura real vem do script) */
+.cv{content-visibility:auto;contain-intrinsic-height:auto var(--cv-h,1200px)}
 /* enfeites param quando estão fora da tela (o celular flutuando da vitrine já devia parar, mas a regra original perdia
    para a que liga a animação; longe do topo, ela e o brilho da faixa passavam a rodar no processador, a cada quadro) */
 .marq.off .mq-a b,.hero.off .hs-bg img,.hero.off .hs-glow,.hero.off .hs-phone::before,.hero.off .hs-act .btn,.hero.off .hs-tab::after,
@@ -1319,6 +1321,22 @@ document.addEventListener('error', e => {
   if (im.closest('.pc-pic,.hs-phone,.pd-pic,.frame')) im.outerHTML = '<div class="ph"><svg><use href="#i-phone"/></svg><span>Foto em breve</span></div>';
   else im.style.visibility = 'hidden';
 }, true);
+
+/* partes longe da tela não são recalculadas (ver CSS .cv) */
+(function () {
+  if (!window.CSS || !CSS.supports('content-visibility', 'auto')) return;
+  let larg = 0, t = 0;
+  const mede = () => {
+    if (innerWidth === larg) return; larg = innerWidth;
+    const ps = [...document.querySelectorAll('#novidades, #brands > section, #faixas, #pagamento, footer.foot')];
+    ps.forEach(el => el.classList.remove('cv'));
+    const hs = ps.map(el => { const s = getComputedStyle(el);   /* altura só do conteúdo (sem bordas e espaçamentos internos) */
+      return el.getBoundingClientRect().height - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom) - parseFloat(s.borderTopWidth) - parseFloat(s.borderBottomWidth); });
+    ps.forEach((el, k) => { el.style.setProperty('--cv-h', hs[k].toFixed(2) + 'px'); el.classList.add('cv'); });
+  };
+  const liga = () => { mede(); addEventListener('resize', () => { clearTimeout(t); t = setTimeout(mede, 300); }); };
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(liga, 0));
+})();
 
 };
 </script>
