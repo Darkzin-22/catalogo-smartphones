@@ -43,9 +43,18 @@
     const janelas = ['pd', 'qs'].map(id => document.getElementById(id)).filter(Boolean);
     const menu = document.getElementById('mmenu');
     let marcado = false;   /* true: há uma entrada nossa no histórico, para o Voltar fechar a janela */
+    let fundoParado = false;
     const confere = () => {
       const aberta = janelas.some(j => j.open);
-      raiz.classList.toggle('trava-rolagem', aberta || !!(menu && menu.classList.contains('open')));
+      const trava = aberta || !!(menu && menu.classList.contains('open'));
+      raiz.classList.toggle('trava-rolagem', trava);
+      /* fundo desenhado (não o vídeo) para de animar atrás de uma janela aberta: a página fica escurecida e
+         desfocada atrás dela, e o celular fica livre para a janela */
+      const f = window.__fundo;
+      if (f && !f.video && typeof f.visivel === 'function' && trava !== fundoParado) {
+        fundoParado = trava;
+        try { f.visivel(!trava); } catch (e) { /* segue */ }
+      }
       if (aberta && !marcado) {
         try {
           /* 'manual': ao fechar, o navegador não mexe na rolagem (a página fica onde estava) */
