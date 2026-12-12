@@ -89,7 +89,63 @@
       (!t || Regras.slug(`${p.nome} ${p.armazenamento || ''} ${p.ram || ''}`).replace(/-/g, ' ').includes(t)));
   }
 
-  const logica = { previa, idNovo, ordemNoFim, trocaVizinho, lerFormulario, mudaVitrine, busca, CATEGORIAS, MAX_VITRINE, ERRO_PRECO };
+  /* ---------- conferência dos produtos ----------
+     Avisos automáticos (somem sozinhos quando o produto é corrigido) e as observações da revisão de dezembro de 2026,
+     em que cada foto e cada caixa foi conferida (somem quando o dono toca em "Já conferi"). Nada muda sozinho. */
+  const REVISAO = {
+    '950e3f0b-434e-4de0-a14e-5754f919fc69': 'Memória RAM: a linha iPhone 17 Pro tem 12 GB; aqui está 8 GB. Confira na caixa.',
+    '7e4b88f7-91da-49a8-a3ac-e7ee8277bd29': 'Memória RAM: a linha iPhone 17 Pro tem 12 GB; aqui está 8 GB. Confira na caixa.',
+    'ef29b6e6-69ea-4691-a7b6-beda397e7885': 'Memória RAM: o Moto G56 tem 8 GB; os 12 GB devem estar somando a RAM Boost (virtual). Confira na caixa.',
+    'af0e6ea1-f08e-417d-b9dc-2aa6d16580e3': 'Memória RAM: a caixa na foto mostra 12 GB, mas aqui está "4+4 GB". Confira na caixa.',
+    'a64e4b1b-2d14-4064-a218-d23b054f5ec0': 'Memória RAM: "12" soma a memória virtual (a caixa diz 12GB* = 4 GB + 8 GB virtuais). O outro Realme Note 70 diz 4 GB.',
+    '32a4b28e-789e-4331-a779-9f1aadb091eb': 'A prazo 33% acima do à vista (a maioria fica entre 20% e 31%). E a RAM "6 GB (2+4 GB)" aparece como 6 GB: são 2 GB + 4 GB virtuais.',
+    '857781a4-db87-420b-a572-938d4e5487b9': 'Não é um AirTag da Apple: a caixa é da Audisat (Pack 4), compatível com o app Buscar. O nome e a descrição prometem recursos do AirTag original (UWB, Busca Precisa).',
+    'aeb094f8-3642-4b60-98dd-662e7e9be28b': 'A descrição é de um carregador de tomada (Bivolt, porta USB-A). A caixa na foto é do power bank magnético de 5000 mAh.',
+    'ead8b4e8-76ae-4096-ba30-5f8747ed7c5f': 'A descrição diz Wi-Fi 6 e "Vega OS", mas a caixa na foto diz Wi-Fi 5.',
+    '2d11fd68-f473-446a-a898-952b1b4c3373': 'A descrição termina com uma palavra solta ("Qual").',
+    'd58b8e93-14c1-4b67-a35a-b0818ef69722': 'A foto mostra a caixa de 128 GB, mas este é o de 64 GB.',
+    '59e1c51e-22ca-464f-a99a-1adb10efb5b3': 'A foto mostra a caixa de 128 GB, mas este é o de 256 GB.',
+    'cff30058-0f1c-43f7-aeb2-02c87545d0c5': 'A foto parece ser de outra loja (logotipo "10X" no fundo).',
+    '533f1cd3-7699-4287-bc4d-9720620673be': 'Foto muito pequena (é um recorte da foto do iPhone 15 de 128 GB).',
+    '0a5f674f-e8b2-458a-ae9e-83c7732af5d5': 'Foto muito pequena (é um recorte da foto da versão de 128 GB).',
+    '21cf4b93-d143-4018-9849-e49600294f9e': 'A etiqueta de preço na foto parece diferente do preço a prazo do site.',
+    'e233addb-dcbe-412e-b56e-1960d67d0964': 'A foto mostra a etiqueta de preço (fica velha quando o preço muda).',
+    '9cadead6-7bb3-4fda-ae77-bc41ae5b0625': 'A foto mostra a etiqueta de preço (fica velha quando o preço muda).',
+    'c10794e6-1985-4fbe-a3ef-2e8f49170a0d': 'A foto mostra a etiqueta de preço (fica velha quando o preço muda).',
+    'd5ab77dc-1617-4eee-a99b-deddfad3e3b1': 'Echo Dot mais caro que o Echo Spot (que tem tela). Confira o preço à vista.'
+  };
+  const NOME_ERRADO = [[/HOTWAVE/i, 'A marca se escreve HOTWAV (sem o E).'], [/XIOAMI/i, 'Erro de digitação: XIOAMI → XIAOMI.'], [/IDEALPAD/i, 'Erro de digitação: IDEALPAD → IDEAPAD.'],
+    [/WIRELLES\b/i, 'Erro de digitação: WIRELLES → WIRELESS.'], [/BLACK VIEW/i, 'A marca se escreve BLACKVIEW (junto).']];
+  const chaveRepetido = p => [String(p.nome || '').toUpperCase().replace(/\b(CELULAR|RAM)\b/g, ' ').replace(/\b(\d+\+)?\d+ ?GB\b/g, ' ').replace(/[^A-Z0-9+]+/g, ' ').trim(),
+    String(p.armazenamento || '').replace(/\D/g, ''), p.categoria].join('|');
+
+  function conferencia(produtos, conferidos = new Set()) {
+    const lista = Array.isArray(produtos) ? produtos : [];
+    const grupos = new Map();
+    lista.forEach(p => { const k = chaveRepetido(p); grupos.set(k, (grupos.get(k) || []).concat(p)); });
+    const out = [];
+    for (const p of lista) {
+      const avisos = [];
+      const add = (chave, texto, peso) => { if (!conferidos.has(p.id + ':' + chave)) avisos.push({ chave, texto, peso }); };
+      const iguais = grupos.get(chaveRepetido(p));
+      if (iguais.length > 1) add('repetido:' + iguais.map(x => x.id).sort().join(','), `Cadastrado ${iguais.length} vezes (${iguais.map(x => Regras.brl(x.preco)).join(' e ')} à vista). Deixe um só, ou diferencie no nome (por exemplo, a cor).`, 3);
+      if (p.visivel !== false && !p.foto) add('foto', 'Sem foto: o site mostra "Foto em breve".', 2);
+      if (p.categoria === 'Celulares' && !String(p.armazenamento || '').trim()) add('armazenamento', 'Sem armazenamento (ex.: 128 GB).', 2);
+      if (p.categoria === 'Celulares' && !String(p.ram || '').trim()) add('ram', 'Sem memória RAM.', 2);
+      if (Number.isSafeInteger(p.preco) && p.preco > 0 && Number.isSafeInteger(p.preco_prazo)) {
+        const r = p.preco_prazo / p.preco, pct = Math.round((r - 1) * 100), k = `prazo:${p.preco}/${p.preco_prazo}`;
+        if (p.preco_prazo <= p.preco) add(k, 'O a prazo está menor ou igual ao à vista.', 3);
+        else if (r > 1.35) add(k, `A prazo ${pct}% acima do à vista, bem mais que o normal da loja (entre 20% e 31%). Pode ser erro de digitação.`, 3);
+        else if (r < 1.18) add(k, `A prazo só ${pct}% acima do à vista, menos que o normal da loja (entre 20% e 31%). Confira os dois valores.`, 2);
+      }
+      NOME_ERRADO.forEach(([re, texto], i) => { if (re.test(p.nome || '')) add('nome' + i, texto, 1); });
+      if (REVISAO[p.id]) add('revisao', REVISAO[p.id], 1);
+      if (avisos.length) out.push({ id: p.id, nome: p.nome, avisos, peso: Math.max(...avisos.map(a => a.peso)) });
+    }
+    return out.sort((a, b) => b.peso - a.peso || String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+  }
+
+  const logica = { previa, idNovo, ordemNoFim, trocaVizinho, lerFormulario, mudaVitrine, busca, conferencia, CATEGORIAS, MAX_VITRINE, ERRO_PRECO };
   if (typeof module !== 'undefined' && module.exports) module.exports = logica;
   if (!raiz || !raiz.Painel) return;
 
@@ -103,6 +159,33 @@
 
   addEventListener('beforeunload', e => { if (sujo) { e.preventDefault(); e.returnValue = ''; } });
   const podeSair = () => !sujo || confirm('Você tem mudanças que não foram salvas. Sair mesmo assim?');
+
+  /* "Já conferi" da lista de conferência: guardado neste aparelho */
+  const CHAVE_CONF = 'painel_conferidos';
+  const leConferidos = () => { try { return new Set(JSON.parse(localStorage.getItem(CHAVE_CONF) || '[]')); } catch (e) { return new Set(); } };
+  const salvaConferidos = s => { try { localStorage.setItem(CHAVE_CONF, JSON.stringify([...s].slice(-800))); } catch (e) { /* sem armazenamento */ } };
+  let confAberto = true;
+
+  /* edição aberta: o botão Voltar do celular volta para a lista (antes ia para a aba anterior) */
+  let edicao = null;
+  function fimEdicao() {
+    if (!edicao) return;
+    const marca = edicao.marca;
+    edicao = null;
+    if (history.state && history.state.editando === marca) { try { history.back(); } catch (e) { /* segue */ } }
+  }
+  /* tira o foco do campo em uso antes de perguntar: o "change" dele chegaria depois e marcaria mudanças de novo */
+  const soltaCampo = () => { const a = document.activeElement; if (a && a.closest && a.closest('.form-produto') && a.blur) a.blur(); };
+  addEventListener('popstate', () => {
+    if (!edicao || (history.state && history.state.editando === edicao.marca)) return;
+    soltaCampo();
+    if (!podeSair()) { try { history.pushState({ editando: edicao.marca }, '', location.href); } catch (e) { /* segue */ } return; }
+    const m = edicao;
+    edicao = null;
+    sujo = false;
+    if (m.form.descarta) m.form.descarta();
+    m.sair();
+  });
 
   async function carrega() {
     [produtos, config] = await Promise.all([Painel.api.listaProdutos(), Painel.api.leConfig()]);
@@ -240,12 +323,15 @@
           pr.linhas.map(l => `<div class="pg-linha${l.fraco ? ' fraca' : ''}" data-pg="${l.chave}"><span>${esc(l.titulo)}<small>${esc(l.nota)}</small></span><b>${esc(l.texto)}</b></div>`).join('');
       } else caixa.innerHTML = '';
       const erro = f.querySelector('[data-erro]');
-      erro.hidden = pr.ok;
+      /* item novo: o aviso vermelho do preço só aparece depois de digitar nele (antes aparecia com o campo ainda vazio) */
+      erro.hidden = pr.ok || !mexeuNoPreco;
       erro.textContent = pr.ok ? '' : pr.erro;
       f.querySelector('[data-salvar]').disabled = !pr.ok || !v.nome.trim();
     }
-    f.addEventListener('input', () => { sujo = true; atualiza(); });
-    f.addEventListener('change', () => { sujo = true; atualiza(); });
+    let mexeuNoPreco = !novo;
+    const marcaPreco = e => { if (e.target && ['preco', 'preco_prazo'].includes(e.target.name)) mexeuNoPreco = true; };
+    f.addEventListener('input', e => { sujo = true; marcaPreco(e); atualiza(); });
+    f.addEventListener('change', e => { sujo = true; marcaPreco(e); atualiza(); });
     atualiza();
 
     const foto = editorFoto(f.querySelector('[data-foto]'), base, () => { sujo = true; });
@@ -364,7 +450,14 @@
       const vitrine = new Set(config.vitrine || []);
       const achados = busca(produtos, filtro.termo, filtro.categoria);
       const reordena = !filtro.termo;
-      corpo.innerHTML = CATEGORIAS.map(cat => {
+      const conf = filtro.termo || filtro.categoria ? [] : conferencia(produtos, leConferidos());
+      const caixaConf = conf.length ? `<details class="cartao conferir" data-conferir${confAberto ? ' open' : ''}>
+        <summary><b>Conferir produtos</b><i class="selo alerta">${conf.length}</i><span class="fraco">${conf.length === 1 ? 'produto com algo para olhar' : 'produtos com algo para olhar'}</span></summary>
+        <p class="fraco pequeno-texto">Avisos automáticos e da revisão de dezembro (fotos e caixas conferidas uma a uma). Nada muda sozinho: toque em "Abrir" para corrigir, ou em "Já conferi" se estiver certo.</p>
+        <ul class="conferir-lista">${conf.map(c => `<li><div class="conferir-texto"><b>${esc(c.nome)}</b><ul>${c.avisos.map(a => `<li class="peso${a.peso}">${esc(a.texto)}</li>`).join('')}</ul></div>
+          <div class="conferir-botoes"><button type="button" class="botao pequeno" data-editar="${esc(c.id)}">Abrir</button><button type="button" class="botao claro pequeno" data-conferi="${esc(c.id)}">Já conferi</button></div></li>`).join('')}</ul>
+      </details>` : '';
+      corpo.innerHTML = caixaConf + (CATEGORIAS.map(cat => {
         const doGrupo = achados.filter(p => p.categoria === cat).sort((a, b) => a.ordem - b.ordem);
         if (!doGrupo.length) return '';
         return `<h3 class="grupo">${cat} <span>${doGrupo.length}</span></h3><ul class="lista-produtos">${doGrupo.map((p, i) => {
@@ -385,7 +478,7 @@
             </span>` : ''}
           </li>`;
         }).join('')}</ul>`;
-      }).join('') || '<p class="fraco">Nenhum produto encontrado.</p>';
+      }).join('') || '<p class="fraco">Nenhum produto encontrado.</p>');
     }
 
     function edita(id) {
@@ -395,8 +488,9 @@
       const yLista = window.scrollY;
       filtros.hidden = true;
       corpo.innerHTML = '';
-      corpo.appendChild(formProduto(p, config, {
-        aoVoltar: () => { lista(); window.scrollTo(0, yLista); carrega().then(lista).catch(() => {}); },
+      const sair = () => { lista(); window.scrollTo(0, yLista); carrega().then(lista).catch(() => {}); };
+      const f = formProduto(p, config, {
+        aoVoltar: () => { fimEdicao(); sair(); },
         aoSalvar: async (linha, extra) => {
           await Painel.api.salvaProduto(linha);
           Object.assign(p, linha);
@@ -408,10 +502,23 @@
           produtos = produtos.filter(x => x.id !== base.id);
           if ((config.vitrine || []).includes(base.id)) await salvaVitrine(base.id, false).catch(() => {});
           Painel.aviso('Produto apagado.', 'ok');
+          fimEdicao();
           lista();
           window.scrollTo(0, yLista);
         }
-      }));
+      });
+      /* o que a conferência achou neste produto aparece no topo da edição */
+      const meus = conferencia(produtos, leConferidos()).find(c => c.id === id);
+      if (meus) {
+        const d = document.createElement('div');
+        d.className = 'cartao conferir-produto';
+        d.innerHTML = `<b>Para conferir neste produto</b><ul>${meus.avisos.map(a => `<li>${esc(a.texto)}</li>`).join('')}</ul>`;
+        const v = f.querySelector('[data-voltar]');
+        if (v) v.after(d); else f.prepend(d);
+      }
+      corpo.appendChild(f);
+      const marca = Date.now() + Math.random();
+      try { history.pushState({ editando: marca }, '', location.href); edicao = { marca, form: f, sair }; } catch (e) { /* sem histórico: só o botão da tela volta */ }
       window.scrollTo(0, 0);
     }
 
@@ -429,9 +536,18 @@
       lista();
     });
 
+    corpo.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('[data-conferir]')) confAberto = e.target.open; }, true);
     corpo.addEventListener('click', async e => {
       const ed = e.target.closest('[data-editar]');
       if (ed) return edita(ed.dataset.editar);
+      const ok = e.target.closest('[data-conferi]');
+      if (ok) {
+        const item = conferencia(produtos).find(c => c.id === ok.dataset.conferi);
+        const s = leConferidos();
+        if (item) item.avisos.forEach(a => s.add(item.id + ':' + a.chave));
+        salvaConferidos(s);
+        return lista();
+      }
       const mv = e.target.closest('[data-mover]');
       if (!mv) return;
       const mudancas = trocaVizinho(produtos, mv.dataset.mover, Number(mv.dataset.dir));
@@ -483,6 +599,7 @@
 
   Painel.abas.produtos = {
     monta: montaProdutos,
+    esconde() { edicao = null; },
     async mostra() {
       const aba = Painel.abas.produtos;
       if (aba.pendente) {
@@ -504,9 +621,10 @@
   };
   Painel.abas.novo = { monta: montaNovo, mostra: mostraNovo };
   Painel.podeSairDoFormulario = () => {
+    soltaCampo();
     const ok = podeSair();
     if (ok && sujo) document.querySelectorAll('.form-produto').forEach(f => f.descarta && f.descarta());
-    if (ok) sujo = false;
+    if (ok) { sujo = false; edicao = null; }
     return ok;
   };
 })(typeof window !== 'undefined' ? window : null);

@@ -323,3 +323,29 @@ input[type=range]{min-height:0;padding:0;height:28px;border:0;background:none;ac
 .rank-img{position:relative}
 .rank-img img{object-fit:cover}
 .rank-pos{position:absolute;left:3px;top:3px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:rgba(0,0,0,.72);color:#fff;font-style:normal;font-size:11px;font-weight:700;display:grid;place-items:center}
+/* ===== "arrume tudo" ===== */
+/* celular: as abas quebram em linhas (antes 4 das 7 ficavam escondidas à direita, sem sinal de que havia mais) */
+@media (max-width:760px){
+  .abas{position:static;flex-wrap:wrap;overflow:visible;gap:6px}
+  .abas a,.abas button{padding:8px 12px;font-size:14px}
+  .abas-espaco{display:none}
+}
+/* conferência dos produtos (aba Produtos) */
+.conferir{margin:0 0 18px;padding:0;border:1px solid rgba(255,214,10,.35)}
+.conferir>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 18px;min-height:46px}
+.conferir>summary::-webkit-details-marker{display:none}
+.conferir>summary::after{content:"▾";margin-left:auto;color:var(--p-texto-2);transition:transform .2s}
+.conferir[open]>summary::after{transform:rotate(180deg)}
+.conferir>p{margin:0 18px 12px}
+.selo.alerta{background:var(--p-aviso);color:#111}
+.conferir-lista{list-style:none;margin:0;padding:0 10px 10px;display:grid;gap:8px}
+.conferir-lista>li{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:12px 14px;border-radius:14px;background:var(--p-cartao-2)}
+.conferir-texto{min-width:0}
+.conferir-texto b{display:block;margin-bottom:4px;overflow-wrap:anywhere}
+.conferir-texto ul,.conferir-produto ul{margin:0;padding-left:18px;color:var(--p-texto-2);font-size:14px}
+.conferir-texto li+li,.conferir-produto li+li{margin-top:3px}
+.conferir-texto li.peso3{color:#ff8a8f}
+.conferir-botoes{display:flex;flex-direction:column;gap:6px;flex:none}
+@media (max-width:560px){.conferir-lista>li{flex-direction:column}.conferir-botoes{flex-direction:row}}
+.conferir-produto{border:1px solid rgba(255,214,10,.35);padding:14px 16px;margin:12px 0}
+.conferir-produto ul{margin-top:6px}
