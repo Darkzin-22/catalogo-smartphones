@@ -72,7 +72,9 @@
     if (!ctl) return;
     ctl.visivel(false);
     minis.set(id, ctl);
-    if (olhando) olhando.observe(li); else ctl.visivel(true);
+    /* tira e põe de novo para o observador avisar já se a miniatura está na tela
+       (ela pode já estar sendo observada desde que a aba abriu, e aí ele não avisaria) */
+    if (olhando) { olhando.unobserve(li); olhando.observe(li); } else ctl.visivel(true);
   }
 
   function atualizaTopo(secao) {
