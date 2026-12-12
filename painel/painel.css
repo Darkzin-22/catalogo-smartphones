@@ -203,7 +203,8 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--p-ac
 .rank-img{width:56px;height:56px;border-radius:12px;background:radial-gradient(circle at 50% 40%,#2a2a2d,#0d0d0f 75%);overflow:hidden;display:grid;place-items:center}
 .rank-img img{width:100%;height:100%;object-fit:contain}
 .rank-texto{display:grid;min-width:0}
-.rank-texto b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* nome em até 3 linhas: com 1 linha, "CELULAR XIAOMI REDMI NO…" não deixava saber qual modelo era */
+.rank-texto b{font-size:15px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow-wrap:anywhere}
 .rank-texto>span:not(.med-trilho){font-size:13px;color:var(--v-tinta-2)}
 .vazio{padding:28px;text-align:center}
 .vazio b{font-size:19px}
@@ -310,7 +311,8 @@ input[type=range]{min-height:0;padding:0;height:28px;border:0;background:none;ac
 .vitrine-item{display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;background:var(--p-cartao-2);border:1px solid var(--p-linha)}
 .item-foto.pequena{width:52px;height:52px;border-radius:10px}
 .vitrine-nome{flex:1;min-width:0;display:grid}
-.vitrine-nome b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* nome em até 3 linhas (antes cortava em 1 e vários Samsung/Xiaomi ficavam iguais) */
+.vitrine-nome b{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow-wrap:anywhere}
 .vitrine-nome span{font-size:13px}
 .vitrine-botoes{display:flex;gap:6px;flex:none}
 .vitrine-botoes .botao{min-width:40px;padding:4px 10px}

@@ -56,6 +56,8 @@
   let config = null;
   let produtos = [];
   let vitrine = [];
+  /* diz se há mudanças na tela que ainda não foram salvas (números das parcelas, WhatsApp ou ordem da vitrine) */
+  let mudou = () => false;
 
   function exemplo(cfg) {
     return EXEMPLOS.map(ex => {
@@ -139,6 +141,7 @@
     }
     form.addEventListener('input', atualiza);
     atualiza();
+    let camposSalvos = JSON.stringify(campos());
     form.addEventListener('submit', async e => {
       e.preventDefault();
       const r = lerAjustes(campos());
@@ -149,6 +152,7 @@
       try {
         await Painel.api.salvaConfig(r.dados);
         Object.assign(config, r.dados);
+        camposSalvos = JSON.stringify(campos());
         Painel.aviso(Painel.demo ? 'Salvo! (demonstração)' : 'Salvo! As parcelas do site já mudaram.', 'ok');
       } catch (err) {
         Painel.aviso(err.message || 'Não foi possível salvar.', 'erro');
@@ -162,6 +166,8 @@
     const botaoVit = corpo.querySelector('[data-salvar-vitrine]');
     const marcaMudou = () => { botaoVit.disabled = JSON.stringify(vitrine) === JSON.stringify(config.vitrine || []); };
     desenhaVitrine(caixa);
+    let vitrineSalva = JSON.stringify(vitrine);
+    mudou = () => JSON.stringify(campos()) !== camposSalvos || JSON.stringify(vitrine) !== vitrineSalva;
     caixa.addEventListener('click', e => {
       const mv = e.target.closest('[data-vit-mover]');
       if (mv) { vitrine = moveNaLista(vitrine, Number(mv.dataset.vitMover), Number(mv.dataset.dir)); desenhaVitrine(caixa); marcaMudou(); return; }
@@ -179,6 +185,7 @@
       try {
         await Painel.api.salvaConfig({ vitrine: vitrine.slice(0, MAX) });
         config.vitrine = vitrine.slice(0, MAX);
+        vitrineSalva = JSON.stringify(vitrine);
         Painel.aviso(Painel.demo ? 'Vitrine salva! (demonstração)' : 'Vitrine salva! Já está no site.', 'ok');
       } catch (err) {
         Painel.aviso(err.message || 'Não foi possível salvar.', 'erro');
@@ -191,6 +198,7 @@
 
   async function mostra(secao) {
     const corpo = secao.querySelector('[data-corpo]');
+    mudou = () => false;
     try {
       [produtos, config] = await Promise.all([Painel.api.listaProdutos(), Painel.api.leConfig()]);
       Painel.config = config;
@@ -200,6 +208,15 @@
       corpo.innerHTML = `<p class="erro">${esc(e.message || 'Não foi possível carregar.')}</p>`;
     }
   }
+
+  /* antes de trocar de aba ou sair: avisa se há mudanças não salvas nas parcelas ou na vitrine */
+  Painel.podeSairDosAjustes = () => {
+    if (!mudou()) return true;
+    if (!confirm('Você tem mudanças que não foram salvas nas parcelas ou na vitrine. Sair mesmo assim?')) return false;
+    mudou = () => false;   /* o dono escolheu descartar; ao voltar à aba, ela é carregada de novo do banco */
+    return true;
+  };
+  addEventListener('beforeunload', e => { if (mudou()) { e.preventDefault(); e.returnValue = ''; } });
 
   Painel.abas.ajustes = { monta, mostra };
 })(typeof window !== 'undefined' ? window : null);

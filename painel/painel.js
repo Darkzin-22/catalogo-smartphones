@@ -60,6 +60,11 @@
       history.replaceState(null, '', '#' + abaAtual);
       return;
     }
+    /* o mesmo para a aba "Parcelas e vitrine" (números ou ordem da vitrine ainda não salvos) */
+    if (abaAtual === 'ajustes' && id !== 'ajustes' && Painel.podeSairDosAjustes && !Painel.podeSairDosAjustes()) {
+      history.replaceState(null, '', '#' + abaAtual);
+      return;
+    }
     const anterior = abaAtual;
     if (anterior && anterior !== id && Painel.abas[anterior] && Painel.abas[anterior].esconde) Painel.abas[anterior].esconde($('aba-' + anterior));
     abaAtual = id;
@@ -127,6 +132,7 @@
   $('sair').addEventListener('click', async () => {
     /* formulário com mudanças não salvas: pergunta antes de sair (como na troca de aba) */
     if (Painel.podeSairDoFormulario && !Painel.podeSairDoFormulario()) return;
+    if (abaAtual === 'ajustes' && Painel.podeSairDosAjustes && !Painel.podeSairDosAjustes()) return;
     try { await Painel.api.sair(); } catch (e) { /* segue saindo */ }
     history.replaceState(null, '', location.pathname + location.search);
     abaAtual = null;
