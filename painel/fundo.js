@@ -15,6 +15,7 @@
   let grande = null;            /* prévia grande dos fundos desenhados */
   let grandeVideo = null;       /* prévia grande dos fundos em vídeo */
   let olhando = null;
+  let perto = null;             /* cria as miniaturas desenhadas só quando chegam perto da tela */
   const modelo = id => (id === 'original' ? ORIGINAL : F.videoPorId[id] || F.porId[id]);
 
   const igual = (a, b) => a && b && a.id === b.id && a.cor === b.cor && Math.abs(a.intensidade - b.intensidade) < 0.001 && Math.abs(a.velocidade - b.velocidade) < 0.001;
@@ -42,24 +43,36 @@
     for (const c of minis.values()) c.para();
     minis.clear();
     if (olhando) olhando.disconnect();
+    if (perto) perto.disconnect();
     secao.querySelector('[data-grade-video]').innerHTML = F.videos.map(cartao).join('');
     secao.querySelector('[data-grade]').innerHTML = [ORIGINAL, ...F.lista].map(cartao).join('');
-    olhando = 'IntersectionObserver' in raiz ? new IntersectionObserver(itens => {
+    const temIO = 'IntersectionObserver' in raiz;
+    olhando = temIO ? new IntersectionObserver(itens => {
       for (const it of itens) { const c = minis.get(it.target.dataset.fundo); if (c) c.visivel(it.isIntersecting); }
     }, { rootMargin: '80px 0px' }) : null;
+    /* as miniaturas desenhadas (canvas) só são criadas quando chegam perto da tela (600px antes):
+       criar as 21 de uma vez travava a abertura da aba no celular (cada uma mede e desenha o primeiro quadro) */
+    perto = temIO ? new IntersectionObserver((itens, obs) => {
+      for (const it of itens) if (it.isIntersecting) { obs.unobserve(it.target); criaMini(it.target); }
+    }, { rootMargin: '600px 0px' }) : null;
     secao.querySelectorAll('[data-fundo]').forEach(li => {
-      const id = li.dataset.fundo;
-      const ops = { id, cor: escolha.cor, intensidade: escolha.intensidade, velocidade: escolha.velocidade };
-      const cv = li.querySelector('canvas');
-      const cx = li.querySelector('.fundo-video-mini');
-      let ctl = null;
-      if (cv) ctl = F.cria(cv, { ...ops, fps: 24 });
-      else if (cx) ctl = F.criaVideo(cx, { ...ops, base: '../', mini: true });
-      if (!ctl) return;
-      ctl.visivel(false);
-      minis.set(id, ctl);
-      if (olhando) olhando.observe(li); else ctl.visivel(true);
+      if (perto && li.querySelector('canvas')) perto.observe(li); else criaMini(li);
     });
+  }
+
+  function criaMini(li) {
+    const id = li.dataset.fundo;
+    if (minis.has(id) || !li.isConnected) return;
+    const ops = { id, cor: escolha.cor, intensidade: escolha.intensidade, velocidade: escolha.velocidade };
+    const cv = li.querySelector('canvas');
+    const cx = li.querySelector('.fundo-video-mini');
+    let ctl = null;
+    if (cv) ctl = F.cria(cv, { ...ops, fps: 24 });
+    else if (cx) ctl = F.criaVideo(cx, { ...ops, base: '../', mini: true });
+    if (!ctl) return;
+    ctl.visivel(false);
+    minis.set(id, ctl);
+    if (olhando) olhando.observe(li); else ctl.visivel(true);
   }
 
   function atualizaTopo(secao) {
