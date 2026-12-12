@@ -16,6 +16,12 @@ test('janela aberta trava a página de trás e o Voltar do celular fecha a janel
   assert.match(site, /addEventListener\('popstate'/);
 });
 
+test('fechar a janela depois de ir para #samsung, #apple… não joga a página para o começo da seção', () => {
+  /* 'auto' tem de voltar só depois da volta do histórico; trocado na hora, a página pulava milhares de px */
+  assert.match(site, /setTimeout\(\(\) => \{ try \{ history\.scrollRestoration = 'auto'; \}/);
+  assert.doesNotMatch(site, /\{ try \{ history\.scrollRestoration = 'auto'; \} catch \(e\) \{ \/\* segue \*\/ \} \}\s*\n\s*\}\);/);
+});
+
 test('menu do celular: X do cabeçalho por cima do menu e menu que rola', () => {
   assert.match(pagina, /\.hdr\{z-index:86\}/);
   assert.match(pagina, /\.mmenu\{overflow-y:auto/);

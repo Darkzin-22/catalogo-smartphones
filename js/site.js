@@ -64,7 +64,9 @@
     if (menu) observa.observe(menu, { attributes: true, attributeFilter: ['class'] });
     addEventListener('popstate', () => {
       if (marcado) { marcado = false; janelas.forEach(j => { if (j.open) j.close(); }); }
-      if (!(history.state && history.state.janela)) { try { history.scrollRestoration = 'auto'; } catch (e) { /* segue */ } }
+      /* volta para 'auto' só DEPOIS que o navegador terminou esta volta: se mudar aqui mesmo,
+         o navegador aplica 'auto' nesta volta e joga a página para o começo da seção (#samsung, #apple…) */
+      if (!(history.state && history.state.janela)) { setTimeout(() => { try { history.scrollRestoration = 'auto'; } catch (e) { /* segue */ } }, 0); }
     });
   } catch (e) { /* sem isso o site funciona igual, só sem a trava */ }
 
