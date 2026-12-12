@@ -757,9 +757,10 @@ html.trava-rolagem body{overflow-x:visible}
 }
 @keyframes mq-sh{from{transform:none}to{transform:translateX(74.2268%)}}
 @keyframes mq-sh-t{from{transform:none}to{transform:translateX(-288%)}}
-/* enfeites param quando estão fora da tela */
+/* enfeites param quando estão fora da tela (o celular flutuando da vitrine já devia parar, mas a regra original perdia
+   para a que liga a animação; longe do topo, ela e o brilho da faixa passavam a rodar no processador, a cada quadro) */
 .marq.off .mq-a b,.hero.off .hs-bg img,.hero.off .hs-glow,.hero.off .hs-phone::before,.hero.off .hs-act .btn,.hero.off .hs-tab::after,
-.hero.off .anel,.hero.off .anel::before,.hero.off .anel::after,.marq.off .mq-sh,.marq.off .mq-sh>i{animation-play-state:paused}
+.hero.off .anel,.hero.off .anel::before,.hero.off .anel::after,.marq.off .mq-sh,.marq.off .mq-sh>i,.hero.off .hs-media,.terms.off::before{animation-play-state:paused}
 /* e também atrás de uma janela aberta (detalhe, busca, menu), onde a página fica escurecida e desfocada */
 html.trava-rolagem .aura i,html.trava-rolagem .fab,html.trava-rolagem .fab .anel,html.trava-rolagem .fab .anel::before,html.trava-rolagem .fab .anel::after,html.trava-rolagem .sparks i,
 html.trava-rolagem .hs .hs-bg img,html.trava-rolagem .hs-glow,html.trava-rolagem .hs .hs-media,html.trava-rolagem .hs .hs-phone::before,
@@ -1261,7 +1262,7 @@ if (document.fonts) document.fonts.ready.then(moveInd);
   /* pausa o que está fora da tela (economiza bateria) */
   if ('IntersectionObserver' in window) {
     const off = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('off', !e.isIntersecting)));
-    [hero, document.querySelector('.marq')].forEach(el => el && off.observe(el));
+    [hero, document.querySelector('.marq'), document.querySelector('.terms')].forEach(el => el && off.observe(el));
   }
 
   /* barra de progresso */
