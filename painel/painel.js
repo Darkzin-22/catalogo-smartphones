@@ -60,7 +60,7 @@
       history.replaceState(null, '', '#' + abaAtual);
       return;
     }
-    /* o mesmo para a aba "Parcelas e vitrine" (números ou ordem da vitrine ainda não salvos) */
+    /* o mesmo para a aba "Ajustes" (parcelas ou ordem da vitrine ainda não salvos) */
     if (abaAtual === 'ajustes' && id !== 'ajustes' && Painel.podeSairDosAjustes && !Painel.podeSairDosAjustes()) {
       history.replaceState(null, '', '#' + abaAtual);
       return;
@@ -138,6 +138,23 @@
     abaAtual = null;
     mostraEntrada();
   });
+
+  /* teclado aberto no celular: a barra de baixo sai da frente (e volta sozinha quando o teclado fecha,
+     mesmo que o campo continue selecionado) */
+  const tela = { w: innerWidth, h: innerHeight };
+  function teclado() {
+    if (innerWidth !== tela.w) { tela.w = innerWidth; tela.h = innerHeight; }   /* girou a tela */
+    tela.h = Math.max(tela.h, innerHeight);
+    const vv = window.visualViewport;
+    const altura = vv ? Math.min(vv.height, innerHeight) : innerHeight;
+    const el = document.activeElement;
+    const campo = !!el && typeof el.matches === 'function' && el.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),textarea,select');
+    document.body.classList.toggle('teclado', campo && altura < tela.h * 0.75);
+  }
+  addEventListener('resize', teclado);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', teclado);
+  document.addEventListener('focusin', () => setTimeout(teclado, 250));
+  document.addEventListener('focusout', () => setTimeout(teclado, 60));
 
   addEventListener('hashchange', rota);
   document.addEventListener('DOMContentLoaded', iniciar);

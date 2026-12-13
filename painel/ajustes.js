@@ -94,8 +94,8 @@
 
   function monta(secao) {
     secao.innerHTML = `
-      <h2>Parcelas e vitrine</h2>
-      <p class="fraco">Os números abaixo valem para o site inteiro. Quando você muda um preço, as parcelas são refeitas sozinhas com estas regras.</p>
+      <h2>Ajustes</h2>
+      <p class="fraco">Parcelas, WhatsApp e vitrine do topo. Valem para o site inteiro.</p>
       <div data-corpo><p class="carregando">Carregando…</p></div>`;
   }
 
@@ -118,13 +118,13 @@
         </div>
         <div class="cartao form-bloco">
           <h3>WhatsApp da loja</h3>
-          <label>Número com código do país e DDD (os botões de orçamento do site vão para ele)<input name="whatsapp" inputmode="tel" value="${esc((config && config.whatsapp) || '554298254273')}"></label>
+          <label>Número com código do país e DDD<input name="whatsapp" inputmode="tel" value="${esc((config && config.whatsapp) || '554298254273')}"></label>
         </div>
         <div class="form-acoes"><button type="submit" class="botao" data-salvar>Salvar parcelas e WhatsApp</button></div>
       </form>
       <section class="cartao form-bloco vitrine-bloco">
         <h3>Vitrine do topo</h3>
-        <p class="fraco pequeno-texto">Os produtos que passam no destaque grande do começo do site, nesta ordem (até ${MAX}).</p>
+        <p class="fraco pequeno-texto">O destaque grande do começo do site, nesta ordem (até ${MAX}).</p>
         <div data-vitrine></div>
         <div class="form-acoes"><button type="button" class="botao" data-salvar-vitrine disabled>Salvar a vitrine</button></div>
       </section>`;

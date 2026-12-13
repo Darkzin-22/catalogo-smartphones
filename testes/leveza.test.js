@@ -51,9 +51,10 @@ test('partes longe da tela ficam em espera (content-visibility) sem mudar a altu
   assert.match(pagina, /parseFloat\(s\.paddingTop\) - parseFloat\(s\.paddingBottom\)/);
 });
 
-test('painel: as miniaturas desenhadas da aba Fundo só são criadas perto da tela', () => {
-  assert.match(fundo, /perto = temIO \? new IntersectionObserver\(/);
-  assert.match(fundo, /if \(perto && li\.querySelector\('canvas'\)\) perto\.observe\(li\); else criaMini\(li\);/);
-  /* ao criar, observa de novo para a miniatura que já está na tela começar a animar na hora */
-  assert.match(fundo, /if \(olhando\) \{ olhando\.unobserve\(li\); olhando\.observe\(li\); \} else ctl\.visivel\(true\);/);
+test('painel: a aba Fundo mostra só o original e os 20 vídeos, e cada miniatura só toca quando está na tela', () => {
+  assert.match(fundo, /\[ORIGINAL, \.\.\.F\.videos\]\.map\(cartao\)/);
+  assert.doesNotMatch(fundo, /F\.lista/);
+  /* a miniatura nasce parada (sem baixar o vídeo) e o observador liga só as que aparecem */
+  assert.match(fundo, /base: '\.\.\/', mini: true \}\);\s*ctl\.visivel\(false\);/);
+  assert.match(fundo, /if \(olhando\) olhando\.observe\(li\); else ctl\.visivel\(true\);/);
 });

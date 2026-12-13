@@ -164,7 +164,7 @@
   const CHAVE_CONF = 'painel_conferidos';
   const leConferidos = () => { try { return new Set(JSON.parse(localStorage.getItem(CHAVE_CONF) || '[]')); } catch (e) { return new Set(); } };
   const salvaConferidos = s => { try { localStorage.setItem(CHAVE_CONF, JSON.stringify([...s].slice(-800))); } catch (e) { /* sem armazenamento */ } };
-  let confAberto = true;
+  let confAberto = false;
 
   /* edição aberta: o botão Voltar do celular volta para a lista (antes ia para a aba anterior) */
   let edicao = null;
@@ -209,7 +209,7 @@
             <label class="botao claro enviar-foto${ocupado ? ' ocupado' : ''}">${src ? 'Trocar foto' : 'Escolher foto'}<input type="file" accept="image/*" data-arquivo></label>
             <label class="marca pequena"><input type="checkbox" data-tirar-fundo> Tirar o fundo da foto (demora um pouco)</label>
             ${src ? '<button type="button" class="botao perigo pequeno" data-tirar-foto>Tirar a foto</button>' : ''}
-            <p class="enviar-status" aria-live="polite">${esc(status || 'A foto é ajustada e reduzida sozinha antes de enviar.')}</p>
+            <p class="enviar-status" aria-live="polite">${esc(status || '')}</p>
           </div>
         </div>`;
     }
@@ -267,14 +267,13 @@
     const novo = !p;
     const base = p ? JSON.parse(JSON.stringify(p)) : { id: idNovo(), ordem: 0, categoria: 'Celulares', visivel: true, novidade: true, foto: '' };
     const naVitrine = (cfg && Array.isArray(cfg.vitrine) ? cfg.vitrine : []).includes(base.id);
-    const c = Regras.normalizaConfig(cfg);
     const f = document.createElement('form');
     f.className = 'form-produto';
     f.noValidate = true;
     f.innerHTML = `
       ${aoVoltar ? '<button type="button" class="botao claro pequeno voltar" data-voltar>← Voltar para a lista</button>' : ''}
       <div class="cartao form-bloco">
-        <h3 data-titulo>${novo ? 'Novo item' : esc(base.nome)}</h3>
+        <h3 data-titulo>${novo ? 'Dados do produto' : esc(base.nome)}</h3>
         <div class="grade-campos">
           <label class="largo2">Nome<input name="nome" required maxlength="120" value="${esc(base.nome || '')}" placeholder="Ex.: Samsung Galaxy A36"></label>
           <label>Categoria<select name="categoria">${CATEGORIAS.map(v => `<option${v === base.categoria ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
@@ -290,7 +289,7 @@
         </div>
         <div class="previa-pg" aria-live="polite" data-previa></div>
         <p class="erro" data-erro hidden></p>
-        <p class="fraco pequeno-texto">As parcelas são feitas sozinhas: cartão em até ${c.parcelas_cartao}x sobre o valor à vista com a taxa da maquininha (${Regras.taxaTexto(c.taxa_cartao)}), crediário em até ${c.parcelas_prazo}x sobre o valor a prazo e, nos celulares acima de ${Regras.brl(c.sem_juros_minimo)}, ${c.sem_juros_parcelas}x sem juros no valor à vista. Esses números mudam na aba "Parcelas e vitrine".</p>
+        <p class="fraco pequeno-texto">As parcelas são calculadas sozinhas (regras na aba Ajustes).</p>
       </div>
       <div class="cartao form-bloco" data-foto></div>
       <div class="cartao form-bloco">
@@ -301,7 +300,7 @@
       </div>
       <div class="cartao form-bloco">
         <h3>Descrição e ficha técnica</h3>
-        <label>Aparece na página do produto. Uma informação por linha, por exemplo "• Tela: 6,7 polegadas". Linhas que começam com "Parcelamento", "Crediário" ou "Cartão de crédito" não aparecem no site: as parcelas são calculadas sozinhas.<textarea name="descricao" rows="8" maxlength="6000">${esc(base.descricao || '')}</textarea></label>
+        <label>Uma informação por linha, por exemplo "• Tela: 6,7 polegadas". Linhas de parcelamento são ignoradas.<textarea name="descricao" rows="8" maxlength="6000">${esc(base.descricao || '')}</textarea></label>
       </div>
       <div class="form-acoes">
         <button type="submit" class="botao" data-salvar>${novo ? 'Criar item' : 'Salvar'}</button>
@@ -378,7 +377,7 @@
     const atual = Array.isArray(config.vitrine) ? config.vitrine : [];
     if (atual.includes(id) === !!ligado) return;
     const nova = mudaVitrine(atual, id, ligado);
-    if (!nova) { Painel.aviso(`A vitrine do topo já tem ${MAX_VITRINE} destaques. Tire um na aba "Parcelas e vitrine".`, 'erro'); return; }
+    if (!nova) { Painel.aviso(`A vitrine do topo já tem ${MAX_VITRINE} destaques. Tire um na aba "Ajustes".`, 'erro'); return; }
     await Painel.api.salvaConfig({ vitrine: nova });
     config.vitrine = nova;
   }
@@ -435,7 +434,7 @@
 
   /* ---------- aba Produtos ---------- */
   function montaProdutos(secao) {
-    secao.innerHTML = `<h2>Produtos</h2><p class="fraco">Toque em um produto para mudar preço, foto, descrição ou tirar do site.</p>
+    secao.innerHTML = `<h2>Produtos</h2><p class="fraco">Toque num produto para mudar preço, foto ou descrição.</p>
       <div class="filtros-lista" data-filtros hidden>
         <label class="busca-lista"><span class="sr">Buscar</span><input type="search" data-busca placeholder="Buscar pelo nome, 128 GB…" autocomplete="off"></label>
         <div class="periodos" role="group" aria-label="Categoria">${['', ...CATEGORIAS].map(cat => `<button type="button" class="botao claro pequeno" data-cat="${cat}" aria-pressed="${cat === filtro.categoria}">${cat || 'Todos'}</button>`).join('')}</div>
@@ -453,7 +452,7 @@
       const conf = filtro.termo || filtro.categoria ? [] : conferencia(produtos, leConferidos());
       const caixaConf = conf.length ? `<details class="cartao conferir" data-conferir${confAberto ? ' open' : ''}>
         <summary><b>Conferir produtos</b><i class="selo alerta">${conf.length}</i><span class="fraco">${conf.length === 1 ? 'produto com algo para olhar' : 'produtos com algo para olhar'}</span></summary>
-        <p class="fraco pequeno-texto">Avisos automáticos e da revisão de dezembro (fotos e caixas conferidas uma a uma). Nada muda sozinho: toque em "Abrir" para corrigir, ou em "Já conferi" se estiver certo.</p>
+        <p class="fraco pequeno-texto">Nada muda sozinho: toque em "Abrir" para corrigir ou em "Já conferi" se estiver certo.</p>
         <ul class="conferir-lista">${conf.map(c => `<li><div class="conferir-texto"><b>${esc(c.nome)}</b><ul>${c.avisos.map(a => `<li class="peso${a.peso}">${esc(a.texto)}</li>`).join('')}</ul></div>
           <div class="conferir-botoes"><button type="button" class="botao pequeno" data-editar="${esc(c.id)}">Abrir</button><button type="button" class="botao claro pequeno" data-conferi="${esc(c.id)}">Já conferi</button></div></li>`).join('')}</ul>
       </details>` : '';
@@ -461,14 +460,13 @@
         const doGrupo = achados.filter(p => p.categoria === cat).sort((a, b) => a.ordem - b.ordem);
         if (!doGrupo.length) return '';
         return `<h3 class="grupo">${cat} <span>${doGrupo.length}</span></h3><ul class="lista-produtos">${doGrupo.map((p, i) => {
-          const pg = Regras.pagamentos({ preco: p.preco, prazo: p.preco_prazo, celular: p.categoria === 'Celulares' }, config);
           const src = Painel.srcFoto(p.foto);
           return `
           <li class="cartao item${p.visivel ? '' : ' escondido'}">
             <button type="button" class="item-abre" data-editar="${esc(p.id)}">
               <span class="item-foto">${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : ''}</span>
               <span class="item-texto"><b>${esc(p.nome)}</b>
-                <span>${Regras.brl(p.preco)} à vista${pg.semJuros ? ` · ${pg.semJuros.n}x ${Regras.brl(pg.semJuros.v)} sem juros` : ''}${pg.card ? ` · ${pg.card.n}x ${Regras.brl(pg.card.v)} no cartão` : ''}${pg.cred ? ` · ${pg.cred.n}x ${Regras.brl(pg.cred.v)} a prazo` : ''}</span>
+                <span class="preco-lista"><span><b>${Regras.brl(p.preco)}</b> à vista</span>${p.preco_prazo ? ` · <span>${Regras.brl(p.preco_prazo)} a prazo</span>` : ''}</span>
                 <span class="selos">${p.visivel ? '' : '<i class="selo">Fora do site</i>'}${p.novidade ? '<i class="selo novo">Novidade</i>' : ''}${vitrine.has(p.id) ? '<i class="selo agora">Destaque</i>' : ''}${src ? '' : '<i class="selo">Sem foto</i>'}</span>
               </span>
             </button>
@@ -572,7 +570,7 @@
 
   /* ---------- aba Novo item ---------- */
   function montaNovo(secao) {
-    secao.innerHTML = '<h2>Novo item</h2><p class="fraco">Preencha e toque em "Criar item". Ele entra no fim da categoria e aparece no site na hora.</p><div data-corpo><p class="carregando">Carregando…</p></div>';
+    secao.innerHTML = '<h2>Novo produto</h2><p class="fraco">Preencha e toque em "Criar item". Ele aparece no site na hora, no fim da categoria.</p><div data-corpo><p class="carregando">Carregando…</p></div>';
   }
   function mostraNovo(secao) {
     const corpo = secao.querySelector('[data-corpo]');

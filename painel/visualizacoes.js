@@ -210,10 +210,10 @@
 
     corpo.innerHTML = `
       <div class="stats">
-        ${stat('Clientes', num(t.visitantes), 'pessoas diferentes que entraram')}
+        ${stat('Clientes', num(t.visitantes), 'pessoas diferentes')}
         ${stat('Visitas', num(t.visitas), 'vezes que abriram o site')}
-        ${stat('Aparelhos abertos', num(t.aberturas), 'vezes que abriram um produto')}
-        ${stat('Pedidos no WhatsApp', num(t.pedidos), `de um aparelho · ${num(t.whatsapp)} toques no WhatsApp ao todo`)}
+        ${stat('Produtos abertos', num(t.aberturas), 'vezes que abriram um aparelho')}
+        ${stat('Pedidos no WhatsApp', num(t.pedidos), `${num(t.whatsapp)} toques no WhatsApp ao todo`)}
         ${stat('Tempo médio', tempo(t.tempo_medio_s), 'por visita')}
       </div>
       ${dias.length > 1 ? `
@@ -259,13 +259,13 @@
         <p class="fraco pequeno-texto">Toques nas marcas do site (Apple, Samsung, Xiaomi…).</p>
         ${marcas.length ? lista(marcas.slice(0, 10), { mostra: i => num(i.n) }) : '<p class="fraco">Nenhuma ainda.</p>'}
       </section>
-      <section class="cartao bloco-v">
-        <h3>Todos os aparelhos procurados</h3>
-        ${rk.todos.length ? `<div class="tabela-rola"><table class="tabela">
+      ${rk.todos.length ? `<details class="cartao bloco-v todos-ver">
+        <summary><h3>Todos os aparelhos procurados</h3><span class="fraco pequeno-texto">${num(rk.todos.length)}</span></summary>
+        <div class="tabela-rola"><table class="tabela">
           <thead><tr><th>Aparelho</th><th>Vezes aberto</th><th>Pessoas</th><th>Pedidos no WhatsApp</th></tr></thead>
           <tbody>${rk.todos.map(m => `<tr><td>${esc(m.nome)}</td><td>${num(m.vistas)}</td><td>${num(m.pessoas)}</td><td>${num(m.pedidos)}</td></tr>`).join('')}</tbody>
-        </table></div>` : '<p class="fraco">Nenhum ainda.</p>'}
-      </section>`;
+        </table></div>
+      </details>` : ''}`;
 
     const caixa = corpo.querySelector('[data-grafico]');
     if (caixa) {
@@ -298,8 +298,8 @@
 
   function monta(secao) {
     secao.innerHTML = `
-      <h2>Visualizações</h2>
-      <p class="fraco">Como os clientes usam o site. Não guardamos nome nem telefone: só contamos as visitas. As suas visitas não entram na conta.</p>
+      <h2>Visitas</h2>
+      <p class="fraco">Como os clientes usam o site. Só contamos as visitas (sem nome nem telefone) e as suas não entram na conta.</p>
       <div class="periodos" role="group" aria-label="Período">
         ${PERIODOS.map(([v, t]) => `<button type="button" class="botao claro pequeno" data-periodo="${v}" aria-pressed="${v === periodo}">${t}</button>`).join('')}
       </div>

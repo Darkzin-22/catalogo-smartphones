@@ -12,9 +12,11 @@ Endereço: https://smartphones.grupolojaodoqueima.com.br/
   - incluir, editar, esconder, reordenar e apagar produtos, trocar fotos, preços e descrições;
   - ver as parcelas calculadas sozinhas: cartão em até 21x sobre o valor à vista com a taxa da maquininha (17,90%),
     crediário em até 18x sobre o valor a prazo e 10x sem juros nos celulares acima de R$ 1.200,00
-    (esses números mudam na aba "Parcelas e vitrine");
-  - ver as visualizações: clientes, visitas, aparelhos mais vistos e mais pedidos no WhatsApp, marcas, origem das visitas;
-  - escolher o fundo animado do site (20 modelos + o original), a cor do brilho, a intensidade e a velocidade.
+    (esses números mudam na aba "Ajustes", junto com o WhatsApp e a vitrine do topo);
+  - ver as visitas: clientes, aparelhos mais vistos e mais pedidos no WhatsApp, marcas, origem das visitas;
+  - escolher o fundo do site (20 vídeos em alta qualidade + o original), a cor do brilho, a intensidade e a velocidade.
+  - No celular, as partes do painel (Visitas, Produtos, Novo, Fundo, Ajustes) ficam numa barra embaixo da tela.
+- `fundos/`: os 20 fundos em vídeo (1080×1350, qualidade original) e as capas; `fundos/mini/` são as miniaturas do painel.
 - `js/`: regras de preço (`regras.js`), leitura dos dados (`dados.js`), fundos animados (`fundos.js`),
   estatísticas anônimas (`estatisticas.js`) e a ligação com a página (`site.js`).
 - `img/`: fotos dos produtos. As fotos novas enviadas pelo painel ficam no Supabase (pasta `fotos/celulares/`)
