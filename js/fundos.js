@@ -460,8 +460,42 @@
     ['20-buraco-negro', 'Buraco Negro', 'Buraco negro com disco de luz.']
   ].map(([arq, nome, desc]) => ({ id: 'video-' + arq, arq, nome, desc, video: true }));
   const videoPorId = Object.fromEntries(VIDEOS.map(v => [v.id, v]));
-  const existe = id => id === 'original' || !!porId[id] || !!videoPorId[id];
+  /* fundos em alta definição: desenhados ao vivo pela placa de vídeo, na resolução da tela (js/fundos-hd.js,
+     carregado só quando um deles é usado). Cada um se mexe de um jeito: girando, em órbita, para os lados, vindo na direção da tela… */
+  const HD = [
+    ['hd-orbitas', 'Órbitas', 'Anéis de luz girando, com cometas dando a volta.'],
+    ['hd-vortice', 'Vórtice', 'Espiral de luz girando devagar.'],
+    ['hd-pulso', 'Pulso', 'Ondas de luz saindo do centro, como um sinal.'],
+    ['hd-holofotes', 'Holofotes', 'Feixes de luz varrendo de um lado para o outro.'],
+    ['hd-tunel', 'Túnel de Luz', 'Hexágonos de luz vindo na sua direção.'],
+    ['hd-aurora', 'Aurora', 'Cortinas de luz dançando para os lados.'],
+    ['hd-lava', 'Gotas de Lava', 'Gotas de luz girando e se juntando.'],
+    ['hd-geometria', 'Geometria', 'Hexágonos finos girando em sentidos opostos.'],
+    ['hd-linhas', 'Linhas de Relevo', 'Linhas finas ondulando para os lados.'],
+    ['hd-eclipse', 'Eclipse', 'Anel de luz com raios girando em volta.'],
+    ['hd-estrelas', 'Céu Estrelado', 'Estrelas girando em camadas, com nebulosa.'],
+    ['hd-facetas', 'Facetas', 'Cristal escuro com brilho passando na diagonal.'],
+    ['hd-brilho', 'Brilho Suave', 'Luzes discretas passeando pelos cantos.'],
+    ['hd-lasers', 'Lasers', 'Feixes finos cruzando e mudando de ângulo.'],
+    ['hd-nebulosa', 'Nebulosa Viva', 'Nuvens de luz se transformando devagar.']
+  ].map(([id, nome, desc]) => ({ id, nome, desc, hd: true }));
+  const hdPorId = Object.fromEntries(HD.map(v => [v.id, v]));
+  const existe = id => id === 'original' || !!porId[id] || !!videoPorId[id] || !!hdPorId[id];
   const ehVideo = id => !!videoPorId[id];
+  const ehHD = id => !!hdPorId[id];
+  let carregandoHD = null;
+  function carregaHD(base) {
+    if (raiz.FundosHD) return Promise.resolve(raiz.FundosHD);
+    if (carregandoHD) return carregandoHD;
+    carregandoHD = new Promise((ok, erro) => {
+      const sc = raiz.document.createElement('script');
+      sc.src = (base || '') + 'js/fundos-hd.js';
+      sc.onload = () => (raiz.FundosHD ? ok(raiz.FundosHD) : erro(new Error('sem fundos HD')));
+      sc.onerror = () => { carregandoHD = null; erro(new Error('não carregou os fundos HD')); };
+      raiz.document.head.appendChild(sc);
+    });
+    return carregandoHD;
+  }
 
   /* economizando dados (modo economia do celular ou internet muito lenta): só a capa */
   function economia() {
@@ -469,13 +503,14 @@
     return !!(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')));
   }
 
-  /* a cor do brilho nos vídeos (que são vermelhos): gira o tom; vermelho fica como veio */
+  /* a cor do brilho nos vídeos (que são vermelhos): vermelho fica como veio; branco tira a cor;
+     as outras entram por uma camada de cor por cima (mistura "color": troca o tom e mantém o claro e o escuro).
+     Antes o tom era girado (hue-rotate), o que deixava o vídeo marrom e embaçado. */
   function filtroCor(cor) {
-    if (!cor || cor.id === 'vermelho') return '';
-    if (cor.id === 'branco') return 'grayscale(1) brightness(1.08)';
-    const giro = Math.round(((cor.h - 350) % 360 + 360) % 360);
-    return `hue-rotate(${giro}deg) saturate(${(cor.s / 90).toFixed(2)})`;
+    if (cor && cor.id === 'branco') return 'grayscale(1) brightness(1.08)';
+    return '';
   }
+  const tintaCor = cor => (cor && cor.id !== 'vermelho' && cor.id !== 'branco' ? `hsl(${cor.h},${Math.min(100, cor.s + 10)}%,52%)` : '');
 
   /* caixa: elemento onde o vídeo entra (no site, fixo atrás de tudo). opcoes: { id, cor, intensidade, velocidade, base, mini, telaCheia, veu } */
   function criaVideo(caixa, opcoes = {}) {
@@ -485,8 +520,8 @@
     const so_capa = reduzido() || (!mini && economia());
     const s = { v: null, visivel: !mini, tocando: false, cor: CORES[0], intensidade: 1, velocidade: 1 };
     Object.assign(caixa.style, cheia
-      ? { position: 'fixed', left: '0', top: '0', width: '100%', height: '100lvh', zIndex: '-1', pointerEvents: 'none', overflow: 'hidden', background: '#050507' }
-      : { position: 'absolute', inset: '0', overflow: 'hidden', background: '#050507' });
+      ? { position: 'fixed', left: '0', top: '0', width: '100%', height: '100lvh', zIndex: '-1', pointerEvents: 'none', overflow: 'hidden', background: '#050507', isolation: 'isolate' }
+      : { position: 'absolute', inset: '0', overflow: 'hidden', background: '#050507', isolation: 'isolate' });
     const capa = doc.createElement('div');
     const video = doc.createElement('video');
     const camada = { position: 'absolute', inset: '0', width: '100%', height: '100%' };
@@ -497,7 +532,9 @@
     video.setAttribute('aria-hidden', 'true');
     video.setAttribute('tabindex', '-1');
     video.preload = mini ? 'none' : 'auto';
-    caixa.replaceChildren(capa, video);
+    const tinta = doc.createElement('div');
+    Object.assign(tinta.style, camada, { mixBlendMode: 'color', opacity: '0' });
+    caixa.replaceChildren(capa, video, tinta);
     if (cheia || opcoes.veu) {
       const veu = doc.createElement('div');
       const k = clamp(Number(opcoes.veu ?? 0.18), 0, 0.8);
@@ -516,6 +553,9 @@
       /* cor: gira o tom do vídeo; intensidade: acima de 100% clareia, abaixo deixa o vídeo mais apagado sobre o preto */
       const brilho = s.intensidade > 1 ? ` brightness(${(1 + (s.intensidade - 1) * 0.5).toFixed(2)})` : '';
       capa.style.filter = video.style.filter = (filtroCor(s.cor) + brilho).trim();
+      const tc = tintaCor(s.cor);
+      tinta.style.background = tc || 'transparent';
+      tinta.style.opacity = tc ? '1' : '0';
       s.alvo = String(clamp(0.38 + s.intensidade * 0.62, 0.45, 1));
       capa.style.opacity = s.alvo;
       if (s.tocando) video.style.opacity = s.alvo;
@@ -558,7 +598,7 @@
     };
   }
 
-  const Fundos = { lista: LISTA, cores: CORES, valido: id => (existe(id) ? id : 'original'), corValida, porId, corPorId, cria, videos: VIDEOS, videoPorId, existe, ehVideo, criaVideo, filtroCor };
+  const Fundos = { lista: LISTA, cores: CORES, valido: id => (existe(id) ? id : 'original'), corValida, porId, corPorId, cria, videos: VIDEOS, videoPorId, existe, ehVideo, criaVideo, filtroCor, hd: HD, hdPorId, ehHD, carregaHD };
   if (typeof module !== 'undefined' && module.exports) module.exports = Fundos;
   if (raiz && raiz.document) raiz.Fundos = Fundos;
 })(typeof window !== 'undefined' ? window : globalThis);

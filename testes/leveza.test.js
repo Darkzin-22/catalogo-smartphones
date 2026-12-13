@@ -51,10 +51,11 @@ test('partes longe da tela ficam em espera (content-visibility) sem mudar a altu
   assert.match(pagina, /parseFloat\(s\.paddingTop\) - parseFloat\(s\.paddingBottom\)/);
 });
 
-test('painel: a aba Fundo mostra só o original e os 20 vídeos, e cada miniatura só toca quando está na tela', () => {
-  assert.match(fundo, /\[ORIGINAL, \.\.\.F\.videos\]\.map\(cartao\)/);
+test('painel: a aba Fundo mostra o original, os de alta definição e os 20 vídeos; cada miniatura só toca quando está na tela', () => {
+  assert.match(fundo, /\[ORIGINAL, \.\.\.\(HD\(\) \? F\.hd : \[\]\)\]\.map\(cartao\)/);
+  assert.match(fundo, /F\.videos\.map\(cartao\)/);
   assert.doesNotMatch(fundo, /F\.lista/);
   /* a miniatura nasce parada (sem baixar o vídeo) e o observador liga só as que aparecem */
-  assert.match(fundo, /base: '\.\.\/', mini: true \}\);\s*ctl\.visivel\(false\);/);
+  assert.match(fundo, /if \(!ctl\) return;\s*ctl\.visivel\(false\);/);
   assert.match(fundo, /if \(olhando\) olhando\.observe\(li\); else ctl\.visivel\(true\);/);
 });

@@ -16,8 +16,10 @@
   const minis = new Map();     /* id → controle da miniatura */
   let grande = null;            /* prévia grande de um fundo desenhado antigo (se ainda estiver salvo) */
   let grandeVideo = null;       /* prévia grande dos fundos em vídeo */
+  let grandeHD = null;          /* prévia grande dos fundos em alta definição */
   let olhando = null;
-  const modelo = id => (id === 'original' ? ORIGINAL : F.videoPorId[id] || F.porId[id]);
+  const HD = () => raiz.FundosHD;
+  const modelo = id => (id === 'original' ? ORIGINAL : F.hdPorId[id] || F.videoPorId[id] || F.porId[id]);
 
   const igual = (a, b) => a && b && a.id === b.id && a.cor === b.cor && Math.abs(a.intensidade - b.intensidade) < 0.001 && Math.abs(a.velocidade - b.velocidade) < 0.001;
   const doConfig = c => ({
@@ -33,7 +35,7 @@
     const noSite = salvo.id === m.id;
     return `<li class="cartao fundo-cartao${ativo ? ' ativo' : ''}" data-fundo="${esc(m.id)}">
       <button type="button" class="fundo-mini" data-usar="${esc(m.id)}" aria-pressed="${ativo}" aria-label="Escolher ${esc(m.nome)}">
-        ${m.id === 'original' ? '<span class="fundo-original" aria-hidden="true"></span>' : '<span class="fundo-video-mini" aria-hidden="true"></span>'}
+        ${m.id === 'original' ? '<span class="fundo-original" aria-hidden="true"></span>' : m.hd ? '<canvas class="fundo-hd-mini" aria-hidden="true"></canvas>' : '<span class="fundo-video-mini" aria-hidden="true"></span>'}
         <span class="fundo-marca" aria-hidden="true">${ativo ? '✓' : ''}</span>
       </button>
       <div class="fundo-texto"><h3>${esc(m.nome)}${noSite ? ' <i class="selo agora">No site</i>' : ''}</h3><p class="fraco">${esc(m.desc)}</p></div>
@@ -44,8 +46,9 @@
     for (const c of minis.values()) c.para();
     minis.clear();
     if (olhando) olhando.disconnect();
-    secao.querySelector('[data-grade]').innerHTML = [ORIGINAL, ...F.videos].map(cartao).join('');
-    /* cada miniatura só baixa e toca o vídeo quando está na tela (preload "none" até lá) */
+    secao.querySelector('[data-grade-hd]').innerHTML = [ORIGINAL, ...(HD() ? F.hd : [])].map(cartao).join('');
+    secao.querySelector('[data-grade]').innerHTML = F.videos.map(cartao).join('');
+    /* cada miniatura só se mexe (e o vídeo só baixa) quando está na tela */
     olhando = 'IntersectionObserver' in raiz ? new IntersectionObserver(itens => {
       for (const it of itens) { const c = minis.get(it.target.dataset.fundo); if (c) c.visivel(it.isIntersecting); }
     }, { rootMargin: '80px 0px' }) : null;
@@ -55,9 +58,13 @@
   function criaMini(li) {
     const id = li.dataset.fundo;
     if (minis.has(id) || !li.isConnected) return;
+    const ops = { id, cor: escolha.cor, intensidade: escolha.intensidade, velocidade: escolha.velocidade };
+    const hd = li.querySelector('.fundo-hd-mini');
     const cx = li.querySelector('.fundo-video-mini');
-    if (!cx) return;
-    const ctl = F.criaVideo(cx, { id, cor: escolha.cor, intensidade: escolha.intensidade, velocidade: escolha.velocidade, base: '../', mini: true });
+    let ctl = null;
+    if (hd && HD()) ctl = HD().mini(hd, ops);
+    else if (cx) ctl = F.criaVideo(cx, { ...ops, base: '../', mini: true });
+    if (!ctl) return;
     ctl.visivel(false);
     minis.set(id, ctl);
     if (olhando) olhando.observe(li); else ctl.visivel(true);
@@ -69,16 +76,26 @@
     secao.querySelector('[data-desc-escolha]').textContent = m.desc;
     const palco = secao.querySelector('[data-palco]');
     const video = F.ehVideo(escolha.id);
-    palco.classList.toggle('original', escolha.id === 'original');
+    let hd = F.ehHD(escolha.id) && !!HD();
+    if (hd) {
+      if (!grandeHD) grandeHD = HD().cria(secao.querySelector('[data-palco-hd]'), { ...escolha, veu: 0.18 });
+      else grandeHD.muda(escolha);
+      if (grandeHD) grandeHD.visivel(!secao.hidden); else hd = false;
+    } else if (grandeHD) grandeHD.visivel(false);
+    palco.classList.toggle('original', escolha.id === 'original' || (F.ehHD(escolha.id) && !hd));
     palco.classList.toggle('video', video);
-    if (video) {
+    palco.classList.toggle('hd', hd);
+    if (hd) {
+      if (grande) grande.visivel(false);
+      if (grandeVideo) grandeVideo.visivel(false);
+    } else if (video) {
       if (grande) grande.visivel(false);
       if (!grandeVideo) grandeVideo = F.criaVideo(secao.querySelector('[data-palco-video]'), { ...escolha, base: '../', veu: 0.18 });
       else grandeVideo.muda(escolha);
       grandeVideo.visivel(!secao.hidden);
     } else {
       if (grandeVideo) grandeVideo.visivel(false);
-      if (escolha.id !== 'original') {
+      if (escolha.id !== 'original' && F.porId[escolha.id]) {
         if (!grande) grande = F.cria(secao.querySelector('[data-palco] canvas'), { ...escolha, orcamento: 260000, fps: 30, veu: 0.18 });
         else grande.muda(escolha);
         grande.visivel(!secao.hidden);
@@ -111,7 +128,7 @@
   function monta(secao) {
     secao.innerHTML = `
       <h2>Fundo do site</h2>
-      <p class="fraco">Toque num fundo para ver a prévia e depois em "Salvar no site". Celular fraco ou economizando internet recebe só a imagem parada.</p>
+      <p class="fraco">Toque num fundo para ver a prévia e depois em "Salvar no site". Os de alta definição são desenhados na hora, na resolução da tela do cliente.</p>
       <div data-corpo><p class="carregando">Carregando…</p></div>`;
   }
 
@@ -122,6 +139,7 @@
         <div class="cartao fundo-palco-caixa">
           <div class="fundo-palco" data-palco>
             <canvas aria-hidden="true"></canvas>
+            <canvas class="palco-hd" data-palco-hd aria-hidden="true"></canvas>
             <div class="palco-video" data-palco-video></div>
             <span class="fundo-original" aria-hidden="true"></span>
             <div class="palco-site" aria-hidden="true"><img src="../img/4d5822a4101e9d71d364989701294ce1.webp" alt="" width="249" height="150"><b>Smartphones</b><span>Leve hoje. Pague do seu jeito.</span></div>
@@ -142,7 +160,9 @@
           </div>
         </div>
       </div>
-      <h3 class="grupo">Fundos <span>${F.videos.length + 1}</span></h3>
+      <h3 class="grupo">Alta definição <span>nítidos em qualquer celular</span></h3>
+      <ul class="fundos-grade" data-grade-hd></ul>
+      <h3 class="grupo">Vídeos <span>menos nítidos em telas compridas</span></h3>
       <ul class="fundos-grade" data-grade></ul>`;
 
     desenhaGrade(secao);
@@ -214,7 +234,8 @@
         return;
       }
     }
-    if (F.ehVideo(escolha.id)) { if (grandeVideo) grandeVideo.visivel(true); }
+    if (F.ehHD(escolha.id)) { if (grandeHD) grandeHD.visivel(true); }
+    else if (F.ehVideo(escolha.id)) { if (grandeVideo) grandeVideo.visivel(true); }
     else if (grande && escolha.id !== 'original') grande.visivel(true);
     /* tira e põe de novo para o observador avisar já quais miniaturas estão na tela (ao voltar para a aba) */
     if (olhando) secao.querySelectorAll('[data-fundo]').forEach(li => { olhando.unobserve(li); olhando.observe(li); });
@@ -225,6 +246,7 @@
     for (const c of minis.values()) c.visivel(false);
     if (grande) grande.visivel(false);
     if (grandeVideo) grandeVideo.visivel(false);
+    if (grandeHD) grandeHD.visivel(false);
   }
 
   if (!F) { Painel.abas.fundo = { monta: s => { s.innerHTML = '<p class="erro">Não foi possível carregar os fundos. Atualize a página.</p>'; } }; return; }

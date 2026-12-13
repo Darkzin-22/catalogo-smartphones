@@ -107,6 +107,24 @@
     } catch (e) {
       document.documentElement.classList.remove('com-fundo');
     }
+  } else if (window.Fundos && Fundos.ehHD && Fundos.ehHD(fundo.id)) {
+    /* fundo em alta definição: desenhado ao vivo na resolução da tela (o desenho vem de js/fundos-hd.js, baixado só agora) */
+    const raizDoc = document.documentElement;
+    try {
+      const cv = document.createElement('canvas');
+      cv.id = 'fundo-anim';
+      cv.setAttribute('aria-hidden', 'true');
+      cv.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:#050507';
+      document.body.prepend(cv);
+      raizDoc.classList.add('com-fundo');
+      const desiste = () => { cv.remove(); raizDoc.classList.remove('com-fundo'); };
+      Fundos.carregaHD('').then(H => {
+        const f = H.cria(cv, { id: fundo.id, cor: fundo.cor, intensidade: fundo.intensidade, velocidade: fundo.velocidade, veu: 0.18 });
+        if (f) window.__fundo = f; else desiste();
+      }).catch(desiste);
+    } catch (e) {
+      raizDoc.classList.remove('com-fundo');
+    }
   } else if (window.Fundos && fundo.id !== 'original' && Fundos.porId[fundo.id]) {
     try {
       const cv = document.createElement('canvas');
