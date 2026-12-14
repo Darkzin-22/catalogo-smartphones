@@ -14,11 +14,12 @@ Endereço: https://smartphones.grupolojaodoqueima.com.br/
     crediário em até 18x sobre o valor a prazo e 10x sem juros nos celulares acima de R$ 1.200,00
     (esses números mudam na aba "Ajustes", junto com o WhatsApp e a vitrine do topo);
   - ver as visitas: clientes, aparelhos mais vistos e mais pedidos no WhatsApp, marcas, origem das visitas;
-  - escolher o fundo do site (20 vídeos em alta qualidade + o original), a cor do brilho, a intensidade e a velocidade.
+  - escolher o fundo do site (15 em alta definição, 20 vídeos e o original), a cor do brilho, a intensidade e a velocidade.
   - No celular, as partes do painel (Visitas, Produtos, Novo, Fundo, Ajustes) ficam numa barra embaixo da tela.
 - `fundos/`: os 20 fundos em vídeo (1080×1350, qualidade original) e as capas; `fundos/mini/` são as miniaturas do painel.
 - `js/`: regras de preço (`regras.js`), leitura dos dados (`dados.js`), fundos animados (`fundos.js`),
   estatísticas anônimas (`estatisticas.js`) e a ligação com a página (`site.js`).
+  `fundos-hd.js` desenha os fundos em alta definição na hora, na resolução da tela.
 - `img/`: fotos dos produtos. As fotos novas enviadas pelo painel ficam no Supabase (pasta `fotos/celulares/`)
   e a cópia diária guarda uma cópia aqui.
 - `.github/workflows/copia-diaria.yml`: todo dia copia o catálogo do Supabase para `catalogo.json`.
@@ -29,6 +30,10 @@ Endereço: https://smartphones.grupolojaodoqueima.com.br/
    Ele só cria tabelas novas (`cel_...`); não mexe em nada das scooters.
 2. Abra o site, toque 5 vezes rápido no logo do rodapé, entre com o e-mail e a senha do painel das scooters
    e, na aba **Produtos**, toque em **Trazer os produtos do site**.
+
+## Para quem for editar (pessoa ou IA)
+
+Leia o `AGENTS.md`: regras do dono, segurança, onde fica cada coisa, como testar e publicar.
 
 ## Testes
 
