@@ -1,7 +1,7 @@
 {
  "config": {
-  "fundo": "original",
-  "fundo_cor": "branco",
+  "fundo": "video-14-chuva-de-meteoros",
+  "fundo_cor": "azul",
   "fundo_intensidade": 1.6,
   "fundo_velocidade": 2,
   "vitrine": [
@@ -17,7 +17,7 @@
   "parcelas_prazo": 18,
   "sem_juros_parcelas": 10,
   "sem_juros_minimo": 120000,
-  "atualizado_em": "2026-12-11T18:27:21.483567+00:00"
+  "atualizado_em": "2026-12-13T21:11:00.472901+00:00"
  },
  "produtos": [
   {
