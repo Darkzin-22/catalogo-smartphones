@@ -2,8 +2,8 @@
  "config": {
   "fundo": "hd-orbitas",
   "fundo_cor": "vermelho",
-  "fundo_intensidade": 1.6,
-  "fundo_velocidade": 2,
+  "fundo_intensidade": 0.3,
+  "fundo_velocidade": 0.45,
   "vitrine": [
    "7e4b88f7-91da-49a8-a3ac-e7ee8277bd29",
    "3312d2c9-d959-426a-aa90-9eff47aba16f",
@@ -17,7 +17,7 @@
   "parcelas_prazo": 18,
   "sem_juros_parcelas": 10,
   "sem_juros_minimo": 120000,
-  "atualizado_em": "2026-12-14T17:14:12.807298+00:00"
+  "atualizado_em": "2026-12-15T12:58:36.49061+00:00"
  },
  "produtos": [
   {
