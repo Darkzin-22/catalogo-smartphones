@@ -1,8 +1,8 @@
 {
  "config": {
-  "fundo": "hd-estrelas",
+  "fundo": "video-02-vidro-e-titanio",
   "fundo_cor": "vermelho",
-  "fundo_intensidade": 0.65,
+  "fundo_intensidade": 0.3,
   "fundo_velocidade": 0.75,
   "vitrine": [
    "7e4b88f7-91da-49a8-a3ac-e7ee8277bd29",
@@ -17,7 +17,7 @@
   "parcelas_prazo": 18,
   "sem_juros_parcelas": 10,
   "sem_juros_minimo": 120000,
-  "atualizado_em": "2026-12-16T20:43:08.897761+00:00"
+  "atualizado_em": "2026-12-17T14:27:51.825936+00:00"
  },
  "produtos": [
   {
@@ -1532,8 +1532,8 @@
    "armazenamento": "128 GB",
    "ram": "6 RAM",
    "descricao": "",
-   "foto": "",
-   "atualizado_em": "2026-12-17T13:24:32.271091+00:00"
+   "foto": "img/329498a7e875d65456eaba1f74b8d329.webp",
+   "atualizado_em": "2026-12-17T14:28:47.975488+00:00"
   },
   {
    "id": "a30b453b-f7d5-4b50-bd99-75c3e9edabb2",
@@ -1547,8 +1547,8 @@
    "armazenamento": "256 GB",
    "ram": "6+6 RAM",
    "descricao": "",
-   "foto": "",
-   "atualizado_em": "2026-12-17T13:24:35.532859+00:00"
+   "foto": "img/df15bbd8e9c6caa66bed9a7843bb8c8d.webp",
+   "atualizado_em": "2026-12-17T14:29:03.632709+00:00"
   },
   {
    "id": "d1a00194-7650-4cd3-9f21-92a99a27d71d",
@@ -1562,8 +1562,8 @@
    "armazenamento": "",
    "ram": "",
    "descricao": "",
-   "foto": "",
-   "atualizado_em": "2026-12-17T13:22:16.232899+00:00"
+   "foto": "img/0cc5a2ec8b8fdc3c074f7ce9ada6c9c0.webp",
+   "atualizado_em": "2026-12-17T14:29:10.269968+00:00"
   },
   {
    "id": "b8504291-e6cf-4176-a69f-8ea19661bebd",
@@ -1577,8 +1577,8 @@
    "armazenamento": "",
    "ram": "",
    "descricao": "",
-   "foto": "",
-   "atualizado_em": "2026-12-17T13:22:20.054628+00:00"
+   "foto": "img/16dc6ae7b8547592210553f53c4f4c86.webp",
+   "atualizado_em": "2026-12-17T14:29:16.224946+00:00"
   }
  ]
 }
