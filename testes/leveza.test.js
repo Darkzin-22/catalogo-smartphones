@@ -25,7 +25,7 @@ test('animações que rodam sozinhas usam só transform/opacity (não pesam no p
   assert.match(pagina, /@keyframes anel-o\{/);
   assert.match(pagina, /@keyframes anel-s\{/);
   assert.match(pagina, /<span class="anel-w"><i class="anel" aria-hidden="true"><\/i><a class="btn"/);
-  assert.match(pagina, /class=\\"fab\\"[^>]*>\\u003ci class=\\"anel\\" aria-hidden=\\"true\\">/);
+  assert.match(pagina, /class=\\"fab(?: espera)?\\"[^>]*>\\u003ci class=\\"anel\\" aria-hidden=\\"true\\">/);
   assert.match(pagina, /\\u003cdiv class=\\"pd-cta\\">\\u003cspan class=\\"anel-w\\">\\u003ci class=\\"anel\\"/);
   /* brilho do letreiro, barra de tempo da vitrine e brilho da faixa de condições */
   assert.match(pagina, /<i class="mq-sh"><i>/);

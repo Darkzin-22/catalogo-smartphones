@@ -87,6 +87,9 @@ test('compartilhar: texto com o preço de agora; no computador copia o link', as
 test('botão verde do WhatsApp no celular espera a vitrine passar', () => {
   const h = le('index.html');
   assert.match(h, /classList\.toggle\('espera', esp\)/);
+  /* já nasce escondido: com internet lenta ele piscava por cima da parcela antes de a página terminar de carregar */
+  assert.match(h, /class=\\"fab espera\\"/);
+  assert.match(h, /fabEsp = true/);
   assert.match(h, /@media \(max-width:860px\)\{[^@]*\.fab\.espera\{opacity:0;visibility:hidden/);
 });
 
