@@ -40,6 +40,16 @@ Site estático, sem etapa de build e sem dependências. O que está no repositó
   10x sem juros acima de R$ 1.200,00). Os números vêm da aba "Ajustes" do painel. Não mude as regras sem o dono pedir.
 - `js/dados.js`: lê produtos e configurações do Supabase, com o `catalogo.json` de reserva.
 - `js/site.js`: liga tudo na página (busca, janela do produto, WhatsApp, fundo).
+- `js/produto.js`: tudo o que se mostra de um produto (nome arrumado, marca, link próprio, texto do WhatsApp, parcelas,
+  ficha e botão Compartilhar). Usado pelo catálogo e pela página de cada aparelho.
+- `js/fichas.js`: ficha técnica dos aparelhos, só com dados confirmados no site do fabricante (com o link da fonte).
+  O que não foi confirmado fica em branco. Mostre as mudanças ao dono antes de publicar.
+- `produto/<nome>-<memória>-<código>/`: uma página para cada produto (é o link que o botão Compartilhar manda, com foto
+  na prévia do WhatsApp e preço para o Google). **Não edite à mão:** são criadas por `node ferramentas/gera-paginas.js`,
+  junto com `sitemap.xml` e `img/compartilhar/`. O visual está em `css/produto.css`, e `js/pagina-produto.js` confere o preço
+  de agora no banco. Mudou `js/produto.js`, `js/fichas.js`, `js/pagina-produto.js` ou `css/produto.css`? Rode o gerador.
+  Só as imagens novas de prévia precisam do pacote `sharp` (a tarefa do GitHub já instala; localmente é opcional).
+- `404.html`: link de aparelho novo ou que mudou de nome abre o aparelho dentro do catálogo (`/?p=...`).
 - `js/estatisticas.js`: visitas anônimas. Quem tem `localStorage.cat_dono = '1'` não é contado.
 - `js/fundos.js`: lista de fundos (original, 20 vídeos em `fundos/`, 15 em alta definição) e as cores.
 - `js/fundos-hd.js`: os 15 fundos em alta definição, desenhados ao vivo com WebGL na resolução da tela.
@@ -47,8 +57,8 @@ Site estático, sem etapa de build e sem dependências. O que está no repositó
   aqui **e** na lista `HD` de `fundos.js` (os testes conferem que as duas batem). Ids: `^[a-z0-9-]{1,40}$` (regra do banco).
 - `painel/`: área do dono (5 toques no logo do rodapé, ou `/painel/`). Login do Supabase do dono.
   Abas: Visitas, Produtos, Novo, Fundo, Ajustes. No celular as abas ficam numa barra embaixo.
-- `img/` e `catalogo.json`: **não edite à mão.** A tarefa `.github/workflows/copia-diaria.yml` regrava os dois todo dia
-  (6h43, horário de Brasília) com o que está no Supabase.
+- `img/` e `catalogo.json`: **não edite à mão.** A tarefa `.github/workflows/copia-diaria.yml` regrava os dois de hora em hora
+  (das 6h43 às 23h43, horário de Brasília) com o que está no Supabase, e refaz as páginas dos produtos.
 - `fundos/`: vídeos dos fundos (1080×1350), capas e `fundos/mini/` (miniaturas do painel).
 
 ## Testar
@@ -75,5 +85,5 @@ fotos carregando, janela do produto abrindo e fechando, botão do WhatsApp com o
 
 - O que entra no `main` vai ao ar em 1 ou 2 minutos (o navegador pode guardar a versão antiga por até 10 minutos).
 - Prefira trabalhar num ramo próprio e abrir um pull request para o dono aprovar.
-- Antes de enviar, traga o `main` atualizado (`git pull --rebase origin main`), porque a cópia diária faz commits nele.
+- Antes de enviar, traga o `main` atualizado (`git pull --rebase origin main`), porque a cópia automática faz commits nele.
 - Depois de publicar, abra o site no ar e confira se a mudança apareceu.

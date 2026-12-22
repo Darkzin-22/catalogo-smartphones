@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+/* link de um aparelho novo (a página dele ainda não foi criada) ou que mudou de nome: abre o aparelho dentro do catálogo */
+(function () {
+  var m = /^\/produto\/([a-z0-9-]*)/i.exec(location.pathname);
+  if (m) location.replace(m[1] ? '/?p=' + m[1] : '/');
+})();
+</script>
+<title>Página não encontrada | Lojão do Queima</title><meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><meta name="theme-color" content="#08080a">
+<link rel="stylesheet" href="/css/produto.css">
+</head><body>
+<header class="topo"><a href="/" aria-label="Lojão do Queima, catálogo"><img src="/img/4d5822a4101e9d71d364989701294ce1.webp" width="249" height="150" alt="Lojão do Queima · Lojas Grupo DC"></a></header>
+<main style="padding-top:12vh;text-align:center"><h1>Esta página não existe</h1><p style="color:#a3a3ab;margin:16px 0 28px">O endereço pode ter mudado. Todos os produtos estão no catálogo.</p><a class="btn" href="/">Ver o catálogo</a></main>
+</body></html>

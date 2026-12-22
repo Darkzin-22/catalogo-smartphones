@@ -26,7 +26,9 @@ test('janela do produto: X escuro visível sobre fotos claras e preços/botão c
 
 test('preços: "R$" nunca fica separado do número, mas a mensagem do WhatsApp continua com espaço comum', () => {
   assert.ok(pagina.includes("const money = c => 'R$\\u00a0' + brl.format(c/100);"));
-  assert.ok(pagina.includes("por ${money(i.price).replace('\\u00a0', ' ')} à vista."));
+  const produto = require('../js/produto.js');
+  assert.equal(produto.precoTexto(499999), 'R$ 4.999,99');
+  assert.equal(produto.money(499999), 'R$\u00a04.999,99');
   assert.ok(pagina.includes("label:'Até R$\\u00a01.500'"));
   assert.match(pagina, /\[data-regra="minimo"\]\{white-space:nowrap\}/);
 });

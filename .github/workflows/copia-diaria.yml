@@ -1,10 +1,11 @@
-# Todo dia às 6h43 (horário de Brasília) copia os celulares do Supabase para o catalogo.json do site.
-# Se o Supabase falhar, o site usa essa cópia (com as fotos novas guardadas em img/).
+# De hora em hora, das 6h43 às 23h43 (horário de Brasília), copia os celulares do Supabase para o catalogo.json do site
+# e refaz a página de cada produto (produto/), as imagens das prévias e o sitemap.xml.
+# Se o Supabase falhar, o site usa essa cópia (com as fotos novas guardadas em img/). Só grava quando algo mudou.
 name: Cópia diária do catálogo
 
 on:
   schedule:
-    - cron: '43 9 * * *'
+    - cron: '43 0-2,9-23 * * *'
   workflow_dispatch:
 
 permissions:
@@ -25,9 +26,15 @@ jobs:
           node-version: 24
       - name: Baixar o catálogo do Supabase
         run: node ferramentas/copia-catalogo.js
+      - name: Preparar as imagens das prévias
+        # sem isto as páginas saem igual; só as imagens novas ficam para a próxima vez
+        continue-on-error: true
+        run: npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund sharp@0.35.6
+      - name: Refazer as páginas dos produtos
+        run: node ferramentas/gera-paginas.js
       - name: Salvar no GitHub se mudou
         run: |
-          git add catalogo.json img
+          git add catalogo.json img produto sitemap.xml
           if git diff --cached --quiet; then echo "Nada mudou."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

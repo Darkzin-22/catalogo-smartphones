@@ -111,9 +111,9 @@ test('cópia diária: monta o catalogo.json e troca fotos baixadas pelo arquivo 
   assert.deepEqual(C.leConfigJs("supabaseUrl: 'https://x.supabase.co', supabaseKey: 'sb_publishable_k'"), { supabaseUrl: 'https://x.supabase.co', supabaseKey: 'sb_publishable_k' });
 });
 
-test('catalogo.json tem os 105 produtos com preços e a vitrine original', () => {
-  assert.equal(catalogo.produtos.length, 105);
+test('catalogo.json tem os produtos com preços, a vitrine e o WhatsApp da loja', () => {
+  assert.ok(catalogo.produtos.length >= 50, 'só ' + catalogo.produtos.length + ' produtos');
   assert.ok(catalogo.produtos.every(p => Number.isSafeInteger(p.preco) && p.preco > 0));
-  assert.equal(catalogo.config.vitrine.length, 5);
+  assert.ok(catalogo.config.vitrine.length >= 1 && catalogo.config.vitrine.length <= 12);
   assert.equal(catalogo.config.whatsapp, '554298254273');
 });

@@ -22,7 +22,9 @@ Endereço: https://smartphones.grupolojaodoqueima.com.br/
   `fundos-hd.js` desenha os fundos em alta definição na hora, na resolução da tela.
 - `img/`: fotos dos produtos. As fotos novas enviadas pelo painel ficam no Supabase (pasta `fotos/celulares/`)
   e a cópia diária guarda uma cópia aqui.
-- `.github/workflows/copia-diaria.yml`: todo dia copia o catálogo do Supabase para `catalogo.json`.
+- `produto/`: uma página para cada produto, com link próprio para mandar no WhatsApp ou no Instagram (botão Compartilhar).
+  São criadas sozinhas; não edite à mão.
+- `.github/workflows/copia-diaria.yml`: de hora em hora copia o catálogo do Supabase para `catalogo.json` e refaz as páginas.
 
 ## Primeira vez
 

@@ -22,6 +22,10 @@
     return 'outro';
   }
 
+  function interna(referrer, meuHost) {
+    try { return !!meuHost && new URL(String(referrer || '')).hostname === meuHost; } catch (e) { return false; }
+  }
+
   const sorteio = () => (raiz && raiz.crypto && raiz.crypto.randomUUID ? raiz.crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
 
   function criaEstat({ fetch, storage, cfg, agora = () => Date.now(), ambiente = {} }) {
@@ -62,6 +66,8 @@
 
     function iniciar({ fundo } = {}) {
       dadosVisita = { origem: origem(ambiente.referrer, ambiente.busca, ambiente.host), dispositivo: ambiente.celular ? 'celular' : 'computador', novo, fundo: fundo || 'original' };
+      /* passou da página de um aparelho para o catálogo (ou o contrário): é a mesma visita, não conta de novo */
+      if (interna(ambiente.referrer, ambiente.host) && !visitaAtual().nova) return;
       evento('visita', null, dadosVisita);
     }
 

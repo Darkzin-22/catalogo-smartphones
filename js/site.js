@@ -37,13 +37,22 @@
 
   /* ---------- janelas por cima da página (detalhe do celular, busca e menu) ----------
      Enquanto uma delas está aberta, a página de trás não rola junto (classe trava-rolagem).
-     O botão Voltar do celular fecha a janela aberta, em vez de sair do site. */
+     O botão Voltar do celular fecha a janela aberta, em vez de sair do site.
+     Com um aparelho aberto, o endereço da página vira o link dele (?p=apple-iphone-16e-128gb-b5beee). */
   try {
     const raiz = document.documentElement;
     const janelas = ['pd', 'qs'].map(id => document.getElementById(id)).filter(Boolean);
     const menu = document.getElementById('mmenu');
     let marcado = false;   /* true: há uma entrada nossa no histórico, para o Voltar fechar a janela */
     let fundoParado = false;
+    const pd = document.getElementById('pd');
+    const endereco = () => {
+      const u = new URL(location.href), i = pd && pd.open ? window.__produtoAberto : null;
+      if (i && window.Produto) u.searchParams.set('p', Produto.slug(i)); else u.searchParams.delete('p');
+      return u.pathname + u.search + u.hash;
+    };
+    const acerta = () => { try { history.replaceState(history.state, '', endereco()); } catch (e) { /* segue */ } };
+    window.__aoTrocarProduto = () => { if (marcado) acerta(); };
     const confere = () => {
       const aberta = janelas.some(j => j.open);
       const trava = aberta || !!(menu && menu.classList.contains('open'));
@@ -59,10 +68,12 @@
         try {
           /* 'manual': ao fechar, o navegador não mexe na rolagem (a página fica onde estava) */
           history.scrollRestoration = 'manual';
-          history.pushState({ janela: 1 }, '');
+          history.pushState({ janela: 1 }, '', endereco());
           marcado = true;
         } catch (e) { /* sem histórico: a janela fecha pelo X, por fora ou pelo Esc */ }
-      } else if (!aberta && marcado) {
+      } else if (aberta) {
+        acerta();   /* trocou da busca para um aparelho */
+      } else if (marcado) {
         /* fechou pelo X, por fora ou pelo Esc: tira a entrada que pusemos no histórico */
         marcado = false;
         try { history.back(); } catch (e) { /* segue */ }
@@ -71,12 +82,25 @@
     const observa = new MutationObserver(confere);
     janelas.forEach(j => observa.observe(j, { attributes: true, attributeFilter: ['open'] }));
     if (menu) observa.observe(menu, { attributes: true, attributeFilter: ['class'] });
+    const codigoNoEndereco = () => (window.Produto ? Produto.codigoDoLink(new URLSearchParams(location.search).get('p')) : '');
     addEventListener('popstate', () => {
       if (marcado) { marcado = false; janelas.forEach(j => { if (j.open) j.close(); }); }
+      else if (history.state && history.state.janela && codigoNoEndereco()) { marcado = true; if (!window.__abreProduto(codigoNoEndereco())) marcado = false; }   /* botão Avançar */
       /* volta para 'auto' só DEPOIS que o navegador terminou esta volta: se mudar aqui mesmo,
          o navegador aplica 'auto' nesta volta e joga a página para o começo da seção (#samsung, #apple…) */
       if (!(history.state && history.state.janela)) { setTimeout(() => { try { history.scrollRestoration = 'auto'; } catch (e) { /* segue */ } }, 0); }
     });
+    /* chegou pelo link de um aparelho: abre a janela dele por cima do catálogo (o Voltar mostra o catálogo) */
+    const pedido = busca.get('p');
+    if (pedido !== null && window.__abreProduto) setTimeout(() => {
+      try { history.replaceState(null, '', endereco()); } catch (e) { /* segue */ }
+      if (window.__abreProduto(Produto.codigoDoLink(pedido))) return;
+      const av = document.createElement('div');
+      av.className = 'aviso-link'; av.setAttribute('role', 'status');
+      av.textContent = 'Este produto não está mais no catálogo. Veja os que temos hoje.';
+      document.body.append(av);
+      setTimeout(() => av.remove(), 7000);
+    }, 0);
   } catch (e) { /* sem isso o site funciona igual, só sem a trava */ }
 
   /* ---------- textos das condições de pagamento ---------- */
