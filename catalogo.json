@@ -171,21 +171,6 @@
    "atualizado_em": "2026-12-11T17:59:59.611367+00:00"
   },
   {
-   "id": "7e4b88f7-91da-49a8-a3ac-e7ee8277bd29",
-   "nome": "CELULAR APPLE IPHONE 17 PRO",
-   "categoria": "Celulares",
-   "ordem": 110,
-   "visivel": true,
-   "novidade": false,
-   "preco": 949999,
-   "preco_prazo": 1189999,
-   "armazenamento": "256 GB",
-   "ram": "8 RAM",
-   "descricao": "Parcelamento \r\nCrediario da loja 12x com o valor a prazo sem acréscimos\r\nCartão de crédito até 21x com o valor a vista e a taxa do cartão",
-   "foto": "img/857d36a595d6eea9e94696076407528b.webp",
-   "atualizado_em": "2026-12-11T17:59:59.611367+00:00"
-  },
-  {
    "id": "4d099ede-1e37-4117-9fe8-7d7fe315686c",
    "nome": "APPLE IPHONE 17",
    "categoria": "Celulares",
@@ -213,21 +198,6 @@
    "ram": "",
    "descricao": "• Diferencial: Estojo de recarga com tela LED touch inteligente que permite controlar músicas, alterar modos de equalização e verificar a bateria.\r\n• Áudio: Drivers dinâmicos de 10mm com suporte a cancelamento de ruído ambiental (ENC) para chamadas limpas.\r\n• Bateria: Fones com autonomia de até 6 horas de uso contínuo, estendendo-se com o estojo de 400 mAh.\r\n• Resistência: Certificação IPX7 à prova d'água (resistente a chuva pesada, suor e mergulhos acidentais).\r\n• Conectividade: Bluetooth 5.4 de alta velocidade e carregamento rápido via porta USB-C.\r\n• Design: Formato intra-auricular ergonômico, leve e com controle por toque nos próprios fones.",
    "foto": "img/1d80abbca451322f7403d77e3a40ca86.webp",
-   "atualizado_em": "2026-12-11T17:59:59.611367+00:00"
-  },
-  {
-   "id": "d7950b6a-bfda-479a-a60b-9500d3ef50a3",
-   "nome": "NOTEBOOK LENOVO IDEALPAD",
-   "categoria": "Notebooks",
-   "ordem": 140,
-   "visivel": true,
-   "novidade": false,
-   "preco": 239999,
-   "preco_prazo": 299999,
-   "armazenamento": "128 GB",
-   "ram": "4 RAM",
-   "descricao": "• Tela: 14 polegadas (resolução HD ou Full HD, antirreflexo)\r\n• Processador: Opções comuns como Intel Celeron N4020 / N4500, Intel Pentium ou AMD Ryzen 3 (dependendo do lote)\r\n• Memória RAM: 4 GB ou 8 GB DDR4\r\n• Armazenamento: 128 GB, 256 GB ou 512 GB em SSD NVMe (algumas versões de entrada usam 64 GB eMMC)\r\n• Placa de Vídeo: Integrada Intel UHD Graphics ou AMD Radeon Graphics\r\n• Sistema Operacional: Windows 11 Home ou Linux\r\n• Conectividade: Wi-Fi, Bluetooth, portas USB 3.2, USB-C, HDMI e leitor de cartões SD",
-   "foto": "img/5bcc559e607ea5790c911463bd54ae45.webp",
    "atualizado_em": "2026-12-11T17:59:59.611367+00:00"
   },
   {
@@ -591,21 +561,6 @@
    "atualizado_em": "2026-12-11T17:59:59.611367+00:00"
   },
   {
-   "id": "860c185d-0d95-4ffa-a2e4-4149d1e59e19",
-   "nome": "CELULAR XIAOMI POCO M8S 5G",
-   "categoria": "Celulares",
-   "ordem": 400,
-   "visivel": true,
-   "novidade": false,
-   "preco": 219999,
-   "preco_prazo": 279999,
-   "armazenamento": "128 GB",
-   "ram": "6 RAM",
-   "descricao": "Parcelamento \r\nCrediario da loja 10x com o valor a prazo sem acréscimos\r\nCartão de crédito até 21x com o valor a vista e a taxa do cartão",
-   "foto": "img/422d498de17b3dcf3f85d64cd327a05f.webp",
-   "atualizado_em": "2026-12-11T17:59:59.611367+00:00"
-  },
-  {
    "id": "7d823d70-1313-454f-aa79-6952794422c9",
    "nome": "GAME BOX PLUS 3.0",
    "categoria": "Eletrônicos",
@@ -693,21 +648,6 @@
    "ram": "",
    "descricao": "• Resolução: Suporte a reprodução de conteúdos em até 4K Ultra HD.\r\n• Desempenho: Processador Allwinner H618 (Quad-Core de 1.5 GHz), 2 GB de memória RAM e 16 GB de armazenamento interno.\r\n• Sistema: Baseado em Android 12, compatível com a Play Store e aplicativos de streaming (como YouTube, Netflix e Prime Video).\r\n• Conectividade: Equipado com Wi-Fi 6, Bluetooth e porta de rede Ethernet (LAN RJ-45).\r\n• Conexões: Portas USB, saída HDMI e saída de áudio óptico.",
    "foto": "img/f00d6c0fb41d63e602e02b3a03502427.webp",
-   "atualizado_em": "2026-12-11T17:59:59.611367+00:00"
-  },
-  {
-   "id": "7a2eafec-e53b-4b66-a93d-ac2f602bdd77",
-   "nome": "CELULAR XIAOMI REDMI NOTE 14",
-   "categoria": "Celulares",
-   "ordem": 480,
-   "visivel": true,
-   "novidade": false,
-   "preco": 164999,
-   "preco_prazo": 209999,
-   "armazenamento": "128 GB",
-   "ram": "6 RAM",
-   "descricao": "Parcelamento \r\nCrediario da loja 10x com o valor a prazo sem acréscimos\r\nCartão de crédito até 21x com o valor a vista e a taxa do cartão",
-   "foto": "img/8967ba8b8b915d593862c9b2f258c7a4.webp",
    "atualizado_em": "2026-12-11T17:59:59.611367+00:00"
   },
   {
@@ -813,21 +753,6 @@
    "ram": "4 RAM",
    "descricao": "Parcelamento \r\nCrediario da loja 10x com o valor a prazo sem acréscimos\r\nCartão de crédito até 21x com o valor a vista e a taxa do cartão",
    "foto": "img/d3479d55c8cf561a91be7f880b7553f2.webp",
-   "atualizado_em": "2026-12-11T17:59:59.683159+00:00"
-  },
-  {
-   "id": "07e71635-4375-4e77-baaa-e0a0022fab52",
-   "nome": "CELULAR MOTOROLA MOTO G35 5G",
-   "categoria": "Celulares",
-   "ordem": 560,
-   "visivel": true,
-   "novidade": false,
-   "preco": 169999,
-   "preco_prazo": 219999,
-   "armazenamento": "128 GB",
-   "ram": "8 RAM",
-   "descricao": "Parcelamento \r\nCrediario da loja 10x com o valor a prazo sem acréscimos\r\nCartão de crédito até 21x com o valor a vista e a taxa do cartão",
-   "foto": "img/6494e78b3253db534cb5b40e20d427c8.webp",
    "atualizado_em": "2026-12-11T17:59:59.683159+00:00"
   },
   {
@@ -1026,36 +951,6 @@
    "atualizado_em": "2026-12-11T17:59:59.683159+00:00"
   },
   {
-   "id": "076c9101-7a50-4054-a543-11a5501cc436",
-   "nome": "CELULAR REALME C71",
-   "categoria": "Celulares",
-   "ordem": 700,
-   "visivel": true,
-   "novidade": false,
-   "preco": 149999,
-   "preco_prazo": 189999,
-   "armazenamento": "128 GB",
-   "ram": "4 + 8 RAM",
-   "descricao": "Parcelamento \r\nCrediario da loja 10x com o valor a prazo sem acréscimos\r\nCartão de crédito até 21x com o valor a vista e a taxa do cartão",
-   "foto": "img/9d1bb21be2c77c09d6fa174fae1e5cd2.webp",
-   "atualizado_em": "2026-12-11T17:59:59.683159+00:00"
-  },
-  {
-   "id": "39504e81-be27-45bf-ada8-7bdc02c5759f",
-   "nome": "CELULAR REALME C75X NFC",
-   "categoria": "Celulares",
-   "ordem": 710,
-   "visivel": true,
-   "novidade": false,
-   "preco": 179999,
-   "preco_prazo": 224999,
-   "armazenamento": "256 GB",
-   "ram": "8 RAM",
-   "descricao": "Parcelamento \r\nCrediario da loja 10x com o valor a prazo sem acréscimos\r\nCartão de crédito até 21x com o valor a vista e a taxa do cartão",
-   "foto": "img/4a44ce2f46a19ed784e6904a320cb043.webp",
-   "atualizado_em": "2026-12-11T17:59:59.683159+00:00"
-  },
-  {
    "id": "a64e4b1b-2d14-4064-a218-d23b054f5ec0",
    "nome": "CELULAR REALME NOTE 70",
    "categoria": "Celulares",
@@ -1161,21 +1056,6 @@
    "atualizado_em": "2026-12-11T17:59:59.683159+00:00"
   },
   {
-   "id": "e76b252b-5c10-4a9b-b976-9a84855e1c64",
-   "nome": "CELULAR DOOGEE NOTE 56 PRO",
-   "categoria": "Celulares",
-   "ordem": 800,
-   "visivel": true,
-   "novidade": false,
-   "preco": 129999,
-   "preco_prazo": 169999,
-   "armazenamento": "128 GB",
-   "ram": "4+28 RAM",
-   "descricao": "Parcelamento \r\nCrediario da loja 10x com o valor a prazo sem acréscimos\r\nCartão de crédito até 21x com o valor a vista e a taxa do cartão",
-   "foto": "img/e38ffff0f8bbd5595d27f2b582494b62.webp",
-   "atualizado_em": "2026-12-11T17:59:59.683159+00:00"
-  },
-  {
    "id": "e95cfa11-d669-49d4-a1b4-65c4fc9e82a0",
    "nome": "CELULAR HONOR X5C NFC",
    "categoria": "Celulares",
@@ -1203,21 +1083,6 @@
    "ram": "8 RAM",
    "descricao": "Parcelamento \r\nCrediario da loja 10x com o valor a prazo sem acréscimos\r\nCartão de crédito até 21x com o valor a vista e a taxa do cartão",
    "foto": "img/41efb8e7b47d23c14c636cd847cfe8c6.webp",
-   "atualizado_em": "2026-12-11T17:59:59.683159+00:00"
-  },
-  {
-   "id": "e40fa68e-b337-4724-accb-5a1f53d9b46b",
-   "nome": "CELULAR INFINIX HOT 60I - FF",
-   "categoria": "Celulares",
-   "ordem": 830,
-   "visivel": true,
-   "novidade": false,
-   "preco": 149999,
-   "preco_prazo": 189999,
-   "armazenamento": "256 GB",
-   "ram": "8+8 GB",
-   "descricao": "Parcelamento \r\nCrediario da loja 10x com o valor a prazo sem acréscimos\r\nCartão de crédito até 21x com o valor a vista e a taxa do cartão",
-   "foto": "img/d662cbc728824bcf636800de61a213fa.webp",
    "atualizado_em": "2026-12-11T17:59:59.683159+00:00"
   },
   {
@@ -1579,6 +1444,96 @@
    "descricao": "",
    "foto": "img/16dc6ae7b8547592210553f53c4f4c86.webp",
    "atualizado_em": "2026-12-17T14:29:16.224946+00:00"
+  },
+  {
+   "id": "47dba675-5054-45ad-8ad8-a738b13bd0be",
+   "nome": "CELULAR DOOGEE FIRE 5 PRO",
+   "categoria": "Celulares",
+   "ordem": 1120,
+   "visivel": true,
+   "novidade": true,
+   "preco": 179999,
+   "preco_prazo": 224999,
+   "armazenamento": "128 GB",
+   "ram": "4+16 GB",
+   "descricao": "",
+   "foto": "img/776ef38d01850df6c0300eea4dc47301.webp",
+   "atualizado_em": "2026-12-28T13:42:22.078275+00:00"
+  },
+  {
+   "id": "8cc63eec-dc0a-4dbc-b6f9-4a84ea73de9e",
+   "nome": "CELULAR DOOGEE FIRE 3 PRO",
+   "categoria": "Celulares",
+   "ordem": 1130,
+   "visivel": true,
+   "novidade": true,
+   "preco": 164999,
+   "preco_prazo": 209999,
+   "armazenamento": "128 GB",
+   "ram": "4+20 GB",
+   "descricao": "",
+   "foto": "img/ca2e39aac2fb747a7d2eca56ce63878c.webp",
+   "atualizado_em": "2026-12-28T13:43:03.075176+00:00"
+  },
+  {
+   "id": "cacbfdc2-b0f3-4f3b-b4fa-3cb1b15b36d2",
+   "nome": "CELULAR XIAOMI REDMI 15",
+   "categoria": "Celulares",
+   "ordem": 1140,
+   "visivel": true,
+   "novidade": true,
+   "preco": 259999,
+   "preco_prazo": 324999,
+   "armazenamento": "256 GB",
+   "ram": "8+8 GB",
+   "descricao": "",
+   "foto": "img/c72e2265876e11b09cd94922ba61b427.webp",
+   "atualizado_em": "2026-12-28T13:43:10.794877+00:00"
+  },
+  {
+   "id": "08023a2e-948c-4488-ac51-86f03a0579f2",
+   "nome": "CELULAR XIAOMI REDMI 17",
+   "categoria": "Celulares",
+   "ordem": 1150,
+   "visivel": true,
+   "novidade": true,
+   "preco": 214999,
+   "preco_prazo": 274999,
+   "armazenamento": "256 GB",
+   "ram": "4+4 GB",
+   "descricao": "",
+   "foto": "img/48e7df422d459325ba1c4924552630c8.webp",
+   "atualizado_em": "2026-12-28T13:43:18.318875+00:00"
+  },
+  {
+   "id": "89b30599-1a42-4e70-9c9e-029984cb51bc",
+   "nome": "CELULAR XIAOMI POCO C81 PRO",
+   "categoria": "Celulares",
+   "ordem": 1160,
+   "visivel": true,
+   "novidade": true,
+   "preco": 164999,
+   "preco_prazo": 209999,
+   "armazenamento": "128 GB",
+   "ram": "4 GB",
+   "descricao": "",
+   "foto": "img/0b9c5a503abe7e5e3ee1306f1f0a88eb.webp",
+   "atualizado_em": "2026-12-28T13:43:26.528394+00:00"
+  },
+  {
+   "id": "9cb60fea-8571-43ed-8dc3-241d1e667b79",
+   "nome": "CELULAR XIAOMI POCO C95 PRO",
+   "categoria": "Celulares",
+   "ordem": 1170,
+   "visivel": true,
+   "novidade": true,
+   "preco": 224999,
+   "preco_prazo": 279999,
+   "armazenamento": "",
+   "ram": "",
+   "descricao": "",
+   "foto": "img/e25ba3c500173a5ac74813e8832d45e2.webp",
+   "atualizado_em": "2026-12-28T13:43:37.555061+00:00"
   }
  ]
 }
