@@ -1,6 +1,6 @@
 {
  "config": {
-  "fundo": "video-02-vidro-e-titanio",
+  "fundo": "original",
   "fundo_cor": "vermelho",
   "fundo_intensidade": 0.3,
   "fundo_velocidade": 0.75,
@@ -17,7 +17,7 @@
   "parcelas_prazo": 18,
   "sem_juros_parcelas": 10,
   "sem_juros_minimo": 120000,
-  "atualizado_em": "2026-12-17T14:27:51.825936+00:00"
+  "atualizado_em": "2026-12-31T14:18:06.510021+00:00"
  },
  "produtos": [
   {
